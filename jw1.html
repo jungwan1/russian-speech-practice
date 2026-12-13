@@ -616,4 +616,60 @@ showView('home');
  };
 })();
 </script>
+<style>
+/* 에스겔 9장 낭독 화면: 낭독 음성 듣기 버튼 */
+.readAudioWrap{margin:10px 0 2px}
+button.readAudioBtn{display:inline-flex;align-items:center;gap:6px;min-height:38px;padding:7px 18px;font-size:15px;font-weight:800;border-radius:999px;background:var(--accent);color:var(--accentInk);border:1px solid var(--accent);box-shadow:0 4px 12px var(--accentGlow);cursor:pointer}
+button.readAudioBtn.playing{background:var(--card);color:var(--accent);border-color:var(--accent);box-shadow:none}
+</style>
+<script>
+/* 에스겔 9:1-11 낭독 화면(eze9)에서만: '▶ 낭독 듣기' 버튼 = jw.org 러시아어 낭독 음성 전체, 러시아어 문장을 누르면 그 문장 구간만 재생. 다른 화면은 기존 TTS 그대로. */
+(function(){
+ const SRC='audio/reading/eze9_1-11.mp3';
+ const SEGS=[[0.2, 7.36], [8.02, 12.78], [14.94, 23.28], [24.12, 28.76], [29.46, 32.92], [34.32, 49.08], [50.92, 64.86], [66.76, 73.4], [73.96, 77.88], [78.5, 83.58], [83.8, 87.42], [87.94, 90.32], [91.8, 95.18], [96.16, 102.16], [102.62, 103.42], [104.84, 108.2], [109.38, 113.24], [114.28, 118.96], [119.26, 125.3], [126.38, 132.78], [133.42, 139.32], [140.16, 145.58], [146.72, 150.76], [151.36, 153.62], [154.88, 165.55]];
+ let au=null, mode=null, segEnd=0, segEl=null, raf=0;
+ function audio(){if(!au){au=new Audio();au.preload='auto';au.src=SRC;
+   au.addEventListener('ended',()=>{mode=null;clearSeg();updateBtn();});
+   au.addEventListener('pause',()=>{if(!au.ended)updateBtn();});
+   au.addEventListener('play',updateBtn);}
+  return au;}
+ function clearSeg(){if(segEl){segEl.classList.remove('playing');segEl=null;}segEnd=0;cancelAnimationFrame(raf);}
+ function stopAll(){if(au&&!au.paused)au.pause();mode=null;clearSeg();updateBtn();}
+ function updateBtn(){const b=document.getElementById('readAudioBtn');if(!b)return;const on=!!(au&&!au.paused&&mode==='full');b.textContent=on?'⏸ 일시정지':'▶ 낭독 듣기';b.classList.toggle('playing',on);b.setAttribute('aria-pressed',on?'true':'false');}
+ function watch(){cancelAnimationFrame(raf);const tick=()=>{if(!au||mode!=='seg')return;if(au.currentTime>=segEnd){au.pause();mode=null;clearSeg();return;}raf=requestAnimationFrame(tick);};raf=requestAnimationFrame(tick);}
+ window.toggleReadingAudio=function(){const a=audio();
+  if(mode==='full'&&!a.paused){a.pause();updateBtn();return;}
+  const fromSeg=mode==='seg';
+  stopSpeakQuiet();
+  if(fromSeg){try{a.currentTime=0;}catch(e){}}
+  else if(a.ended){try{a.currentTime=0;}catch(e){}}
+  
+  mode='full';const p=a.play();if(p&&p.catch)p.catch(()=>{mode=null;updateBtn();});updateBtn();};
+ function playSeg(i,el){if(i<0||i>=SEGS.length)return;const a=audio();
+  const same=mode==='seg'&&segEl===el&&!a.paused;
+  if(!a.paused)a.pause();mode=null;clearSeg();
+  stopSpeakQuiet();
+  if(same)return;
+  const [st,en]=SEGS[i];
+  const go=()=>{try{a.currentTime=st;}catch(e){}mode='seg';segEnd=en;segEl=el;if(el)el.classList.add('playing');const p=a.play();if(p&&p.catch)p.catch(()=>{mode=null;clearSeg();});watch();updateBtn();};
+  if(a.readyState>=1)go();else{a.addEventListener('loadedmetadata',go,{once:true});a.load();}}
+ const oDec=window.speakDec;
+ window.speakDec=function(name,i,el){if(name==='eze9'){playSeg(i,el);return;}stopAll();return oDec.apply(this,arguments);};
+ const oText=window.speakText;
+ if(oText)window.speakText=function(){stopAll();return oText.apply(this,arguments);};
+ const oQ=window.stopSpeakQuiet;
+ window.stopSpeakQuiet=function(){stopAll();return oQ.apply(this,arguments);};
+ const oS=window.stopSpeak;
+ if(oS)window.stopSpeak=function(){stopAll();return oS.apply(this,arguments);};
+ const oR=window.renderDec;
+ window.renderDec=function(name){const r=oR.apply(this,arguments);
+  if(name==='eze9'){const v=document.getElementById('view-eze9');const row=v&&v.querySelector('header .headRow');
+   if(row&&!v.querySelector('#readAudioBtn')){const w=document.createElement('div');w.className='readAudioWrap';
+    w.innerHTML='<button type="button" class="readAudioBtn" id="readAudioBtn" aria-pressed="false" onclick="toggleReadingAudio()">▶ 낭독 듣기</button>';
+    row.after(w);audio();}
+   updateBtn();}
+  return r;};
+ window.__readingAudio={audio:()=>au,mode:()=>mode,segs:SEGS};
+})();
+</script>
 </body></html>
