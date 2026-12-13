@@ -617,42 +617,94 @@ showView('home');
 })();
 </script>
 <style>
-/* 에스겔 9장 낭독 화면: 낭독 음성 듣기 버튼 */
-.readAudioWrap{margin:10px 0 2px}
-button.readAudioBtn{display:inline-flex;align-items:center;gap:6px;min-height:38px;padding:7px 18px;font-size:15px;font-weight:800;border-radius:999px;background:var(--accent);color:var(--accentInk);border:1px solid var(--accent);box-shadow:0 4px 12px var(--accentGlow);cursor:pointer}
-button.readAudioBtn.playing{background:var(--card);color:var(--accent);border-color:var(--accent);box-shadow:none}
+/* 에스겔 9장 낭독 화면(eze9): 낭독 녹음 플레이어 */
+#view-eze9 header .voiceBox{display:none}
+.readPlayer{margin:10px 0 2px;background:var(--card);border:1px solid var(--cardBorder);border-radius:var(--r);box-shadow:var(--shadowSm);padding:10px 12px 12px;user-select:none;-webkit-user-select:none}
+.rpTrack{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:12.5px;font-weight:700;font-variant-numeric:tabular-nums}
+.rpTrack .rpT{min-width:36px;text-align:center}
+.rpBar{position:relative;flex:1;height:28px;cursor:pointer;touch-action:none;-webkit-tap-highlight-color:transparent;outline:none}
+.rpBar::before{content:"";position:absolute;left:0;right:0;top:11px;height:6px;border-radius:99px;background:var(--seg)}
+.rpFill{position:absolute;left:0;top:11px;height:6px;width:0;border-radius:99px;background:var(--accent)}
+.rpKnob{position:absolute;top:5px;left:0;width:18px;height:18px;margin-left:-9px;border-radius:50%;background:#fff;border:3px solid var(--accent);box-shadow:0 2px 6px var(--accentGlow);box-sizing:border-box}
+.rpBar:focus-visible .rpKnob{outline:2px solid var(--accent);outline-offset:2px}
+.rpBtns{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:8px}
+.readPlayer button{min-height:48px;font-size:15px;font-weight:800;border-radius:999px;cursor:pointer}
+.readPlayer button.rpSk{flex:0 0 auto;min-width:84px;padding:0 14px;background:var(--btnBg);color:var(--accent);border:1px solid var(--btnBorder)}
+.readPlayer button.readAudioBtn{flex:1 1 auto;max-width:190px;padding:0 18px;background:var(--accent);color:var(--accentInk);border:1px solid var(--accent);box-shadow:0 4px 12px var(--accentGlow)}
+.readPlayer button.readAudioBtn.playing{background:var(--card);color:var(--accent);box-shadow:none}
+.readPlayer button.rpSk:active{background:var(--actBg);border-color:var(--actBorder)}
 </style>
 <script>
-/* 에스겔 9:1-11 낭독 화면(eze9)에서만: '▶ 낭독 듣기' 버튼 = jw.org 러시아어 낭독 음성 전체, 러시아어 문장을 누르면 그 문장 구간만 재생. 다른 화면은 기존 TTS 그대로. */
+/* 에스겔 9:1-11 낭독 화면(eze9)에서만: jw.org 러시아어 낭독 음성 플레이어(전체 듣기·일시정지·5초 뒤로/앞으로·진행 막대). 러시아어 문장을 누르면 그 문장 구간만 재생. 속도는 항상 1배. 다른 화면은 기존 TTS 그대로. */
 (function(){
- const SRC='audio/reading/eze9_1-11.mp3';
+ const SRC='audio/reading/eze9_1-11.mp3', DUR0=165.74;
  const SEGS=[[0.2, 7.36], [8.02, 12.78], [14.94, 23.28], [24.12, 28.76], [29.46, 32.92], [34.32, 49.08], [50.92, 64.86], [66.76, 73.4], [73.96, 77.88], [78.5, 83.58], [83.8, 87.42], [87.94, 90.32], [91.8, 95.18], [96.16, 102.16], [102.62, 103.42], [104.84, 108.2], [109.38, 113.24], [114.28, 118.96], [119.26, 125.3], [126.38, 132.78], [133.42, 139.32], [140.16, 145.58], [146.72, 150.76], [151.36, 153.62], [154.88, 165.55]];
- let au=null, mode=null, segEnd=0, segEl=null, raf=0;
- function audio(){if(!au){au=new Audio();au.preload='auto';au.src=SRC;
-   au.addEventListener('ended',()=>{mode=null;clearSeg();updateBtn();});
-   au.addEventListener('pause',()=>{if(!au.ended)updateBtn();});
-   au.addEventListener('play',updateBtn);}
+ /* au=오디오, mode=null|'full'|'seg', resume=true일 때만(사용자가 일시정지했거나 직접 위치를 옮긴 경우) 지금 위치에서 이어 재생. 그 밖에는 처음(0초)부터. */
+ let au=null, mode=null, segEnd=0, segEl=null, raf=0, resume=false, drag=false;
+ const fmt=s=>{s=Math.max(0,Math.floor(s||0));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');};
+ const dur=()=>(au&&isFinite(au.duration)&&au.duration>1)?au.duration:DUR0;
+ const isPlaying=()=>!!(au&&!au.paused&&!au.ended);
+ function audio(){if(!au){au=new Audio();au.preload='auto';au.src=SRC;au.playbackRate=1;au.defaultPlaybackRate=1;
+   au.addEventListener('ended',()=>{mode=null;resume=false;clearSeg();try{au.currentTime=0;}catch(e){}ui();});
+   au.addEventListener('pause',ui);au.addEventListener('play',()=>{ui();loop();});
+   au.addEventListener('timeupdate',()=>{segCheck();ui();});
+   au.addEventListener('loadedmetadata',ui);au.addEventListener('durationchange',ui);au.addEventListener('seeked',ui);}
   return au;}
- function clearSeg(){if(segEl){segEl.classList.remove('playing');segEl=null;}segEnd=0;cancelAnimationFrame(raf);}
- function stopAll(){if(au&&!au.paused)au.pause();mode=null;clearSeg();updateBtn();}
- function updateBtn(){const b=document.getElementById('readAudioBtn');if(!b)return;const on=!!(au&&!au.paused&&mode==='full');b.textContent=on?'⏸ 일시정지':'▶ 낭독 듣기';b.classList.toggle('playing',on);b.setAttribute('aria-pressed',on?'true':'false');}
- function watch(){cancelAnimationFrame(raf);const tick=()=>{if(!au||mode!=='seg')return;if(au.currentTime>=segEnd){au.pause();mode=null;clearSeg();return;}raf=requestAnimationFrame(tick);};raf=requestAnimationFrame(tick);}
+ function clearSeg(){if(segEl){segEl.classList.remove('playing');segEl=null;}segEnd=0;}
+ function stopAll(){if(au&&!au.paused)au.pause();mode=null;resume=false;clearSeg();ui();}
+ function segCheck(){if(mode==='seg'&&au&&segEnd&&au.currentTime>=segEnd){au.pause();mode=null;resume=false;clearSeg();ui();}}
+ function loop(){cancelAnimationFrame(raf);const t=()=>{if(!au||au.paused)return;segCheck();ui();raf=requestAnimationFrame(t);};raf=requestAnimationFrame(t);}
+ function ui(){
+  const b=document.getElementById('readAudioBtn');
+  const on=isPlaying();
+  if(b){b.textContent=on?'⏸ 일시정지':'▶ 낭독 듣기';b.classList.toggle('playing',on);b.setAttribute('aria-pressed',on?'true':'false');}
+  const bar=document.getElementById('rpBar');if(!bar)return;
+  const d=dur(), t=drag?dragT:(au?au.currentTime:0), f=Math.max(0,Math.min(1,t/d));
+  document.getElementById('rpFill').style.width=(f*100)+'%';
+  document.getElementById('rpKnob').style.left=(f*100)+'%';
+  document.getElementById('rpCur').textContent=fmt(t);
+  document.getElementById('rpDur').textContent=fmt(d);
+  bar.setAttribute('aria-valuenow',String(Math.round(t)));bar.setAttribute('aria-valuemax',String(Math.round(d)));
+  bar.setAttribute('aria-valuetext',fmt(t)+' / '+fmt(d));
+ }
+ /* 재생 시작: 재생은 사용자의 터치 안에서 바로 호출하고(iOS), 메타데이터가 아직 없으면 로드 뒤에 시작 위치로 이동(그동안 음소거) */
+ function startAt(t,m){
+  const a=audio();mode=m;
+  const fail=()=>{a.muted=false;mode=null;clearSeg();ui();};
+  if(a.readyState>=1||t<=0){try{if(a.readyState>=1)a.currentTime=t;}catch(e){}const p=a.play();if(p&&p.catch)p.catch(fail);}
+  else{a.muted=true;
+   a.addEventListener('loadedmetadata',()=>{try{a.currentTime=t;}catch(e){}a.addEventListener('seeked',()=>{a.muted=false;},{once:true});setTimeout(()=>{a.muted=false;},1500);},{once:true});
+   const p=a.play();if(p&&p.catch)p.catch(fail);}
+  ui();loop();}
+ function seekTo(t){const a=audio();t=Math.max(0,Math.min(t,dur()-0.05));
+  if(mode==='seg'){mode='full';clearSeg();}
+  resume=true;if(mode===null)mode='full';
+  const go=()=>{try{a.currentTime=t;}catch(e){}ui();};
+  if(a.readyState>=1)go();else{a.addEventListener('loadedmetadata',go,{once:true});a.load();}
+  ui();}
  window.toggleReadingAudio=function(){const a=audio();
-  if(mode==='full'&&!a.paused){a.pause();updateBtn();return;}
-  const fromSeg=mode==='seg';
+  if(isPlaying()){a.pause();if(mode==='seg'){mode='full';clearSeg();}resume=true;ui();return;}
+  const at=(resume&&!a.ended)?a.currentTime:0;
   stopSpeakQuiet();
-  if(fromSeg){try{a.currentTime=0;}catch(e){}}
-  else if(a.ended){try{a.currentTime=0;}catch(e){}}
-  
-  mode='full';const p=a.play();if(p&&p.catch)p.catch(()=>{mode=null;updateBtn();});updateBtn();};
+  resume=false;clearSeg();startAt(at,'full');};
+ window.readingSkip=function(dt){const a=audio();seekTo((a.readyState>=1?a.currentTime:0)+dt);};
  function playSeg(i,el){if(i<0||i>=SEGS.length)return;const a=audio();
-  const same=mode==='seg'&&segEl===el&&!a.paused;
-  if(!a.paused)a.pause();mode=null;clearSeg();
+  const same=mode==='seg'&&segEl===el&&isPlaying();
+  if(!a.paused)a.pause();mode=null;resume=false;clearSeg();
   stopSpeakQuiet();
-  if(same)return;
+  if(same){ui();return;}
   const [st,en]=SEGS[i];
-  const go=()=>{try{a.currentTime=st;}catch(e){}mode='seg';segEnd=en;segEl=el;if(el)el.classList.add('playing');const p=a.play();if(p&&p.catch)p.catch(()=>{mode=null;clearSeg();});watch();updateBtn();};
-  if(a.readyState>=1)go();else{a.addEventListener('loadedmetadata',go,{once:true});a.load();}}
+  segEnd=en;segEl=el;if(el)el.classList.add('playing');
+  startAt(st,'seg');}
+ let dragT=0;
+ function wireBar(bar){
+  const at=ev=>{const r=bar.getBoundingClientRect();return Math.max(0,Math.min(1,(ev.clientX-r.left)/r.width))*dur();};
+  bar.addEventListener('pointerdown',ev=>{ev.preventDefault();drag=true;dragT=at(ev);try{bar.setPointerCapture(ev.pointerId);}catch(e){}ui();});
+  bar.addEventListener('pointermove',ev=>{if(!drag)return;dragT=at(ev);ui();});
+  const end=ev=>{if(!drag)return;drag=false;seekTo(dragT);};
+  bar.addEventListener('pointerup',end);bar.addEventListener('pointercancel',()=>{drag=false;ui();});
+  bar.addEventListener('keydown',ev=>{if(ev.key==='ArrowLeft'){ev.preventDefault();readingSkip(-5);}else if(ev.key==='ArrowRight'){ev.preventDefault();readingSkip(5);}});
+ }
  const oDec=window.speakDec;
  window.speakDec=function(name,i,el){if(name==='eze9'){playSeg(i,el);return;}stopAll();return oDec.apply(this,arguments);};
  const oText=window.speakText;
@@ -663,13 +715,16 @@ button.readAudioBtn.playing{background:var(--card);color:var(--accent);border-co
  if(oS)window.stopSpeak=function(){stopAll();return oS.apply(this,arguments);};
  const oR=window.renderDec;
  window.renderDec=function(name){const r=oR.apply(this,arguments);
-  if(name==='eze9'){const v=document.getElementById('view-eze9');const row=v&&v.querySelector('header .headRow');
-   if(row&&!v.querySelector('#readAudioBtn')){const w=document.createElement('div');w.className='readAudioWrap';
-    w.innerHTML='<button type="button" class="readAudioBtn" id="readAudioBtn" aria-pressed="false" onclick="toggleReadingAudio()">▶ 낭독 듣기</button>';
-    row.after(w);audio();}
-   updateBtn();}
+  if(name==='eze9'){const v=document.getElementById('view-eze9');const hd=v&&v.querySelector('header');
+   if(hd){const ctl=hd.querySelector('.controls');if(ctl)ctl.remove();
+    const nt=v.querySelector('main .note');if(nt)nt.textContent='🎧 위 플레이어로 낭독 전체를 듣거나, 러시아어 문장을 누르면 그 문장만 들려줘요.';
+    if(!hd.querySelector('#readAudioBtn')){const w=document.createElement('div');w.className='readPlayer';
+     w.innerHTML='<div class="rpTrack"><span class="rpT" id="rpCur">0:00</span><div class="rpBar" id="rpBar" role="slider" tabindex="0" aria-label="낭독 재생 위치" aria-valuemin="0" aria-valuenow="0"><div class="rpFill" id="rpFill"></div><div class="rpKnob" id="rpKnob"></div></div><span class="rpT" id="rpDur">2:46</span></div>'
+      +'<div class="rpBtns"><button type="button" class="rpSk" onclick="readingSkip(-5)" aria-label="5초 뒤로">⟲ 5초</button><button type="button" class="readAudioBtn" id="readAudioBtn" aria-pressed="false" onclick="toggleReadingAudio()">▶ 낭독 듣기</button><button type="button" class="rpSk" onclick="readingSkip(5)" aria-label="5초 앞으로">5초 ⟳</button></div>';
+     hd.appendChild(w);wireBar(w.querySelector('#rpBar'));audio();}}
+   ui();}
   return r;};
- window.__readingAudio={audio:()=>au,mode:()=>mode,segs:SEGS};
+ window.__readingAudio={audio:()=>au,mode:()=>mode,segs:SEGS,resume:()=>resume};
 })();
 </script>
 </body></html>
