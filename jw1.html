@@ -43,10 +43,6 @@ main{max-width:900px;margin:0 auto;padding:14px}
 .mainBtns .gleb{background:#2456a6;color:#fff;border-color:#2456a6}
 .mainBtns .vio{background:#6d4fa1;color:#fff;border-color:#6d4fa1}
 .mainBtns .ref{background:#fff;color:#17202a}
-.mainBtns.ettoEntry{margin-top:26px}
-.mainBtns a.etto{display:flex;align-items:center;justify-content:center;text-decoration:none;font-size:22px;font-weight:800;padding:16px 20px;min-height:60px;border-radius:12px;width:100%;background:#2456a6;color:#fff;border:1px solid #2456a6}
-.mainBtns a.etto:active{background:#dceaff;color:#17202a;border-color:#5b8def}
-.mainBtns a.etto:focus-visible{outline:3px solid #2456a6;outline-offset:3px}
 .mainBtns .drama{background:#0f766e;color:#fff;border-color:#0f766e}
 .mainBtns .pro{background:#b45309;color:#fff;border-color:#b45309}
 .smallBtns{display:flex;flex-direction:column;gap:6px;width:min(210px,44vw)}
@@ -153,9 +149,6 @@ main{padding:14px 12px 40px}
 .dailyPanel{background:var(--card);border:1px solid var(--cardBorder);border-radius:calc(var(--r) + 4px);box-shadow:var(--shadow);color:var(--ink)}
 .dailyPanel .dDate{color:var(--accent)}
 .home h1{color:var(--ink);font-weight:800;margin:6px 0 24px;text-wrap:balance}
-.mainBtns.ettoEntry{margin-top:0;width:min(340px,90vw)}
-.mainBtns a.etto{background:var(--ettoBg);border:0;color:var(--ettoInk);min-height:64px;font-size:22px;border-radius:var(--rl);box-shadow:var(--ettoShadow);letter-spacing:.02em}
-.mainBtns a.etto:active{background:var(--ettoBg);color:var(--ettoInk);transform:scale(.98)}
 .home .sectionTitle{display:flex;align-items:center;gap:12px;width:min(340px,90vw);margin:34px 0 14px;color:var(--muted);font-size:13px;letter-spacing:.2em;font-weight:800}
 .home .sectionTitle::before,.home .sectionTitle::after{content:"";flex:1;height:1px;background:var(--line)}
 .smallBtns{width:min(340px,90vw);gap:10px}
@@ -179,7 +172,6 @@ main{padding:14px 12px 40px}
 --playBg:#e8f0ff;--ko:#f5f7fc;--koInk:#34415f;--tagBg:#eaf1ff;--tagInk:#1f4fb8;--host:#c2410c;
 --homeBgImg:radial-gradient(120% 60% at 50% 0%,#dfe8ff 0%,rgba(223,232,255,0) 70%),linear-gradient(180deg,#f3f6ff,#f3f5fa);
 --chipBg:#fff;--chipBorder:#d6e0f5;
---ettoBg:linear-gradient(135deg,#2f6bed,#4a8bff);--ettoInk:#fff;--ettoShadow:0 12px 26px rgba(47,107,237,.35);
 --line:#d9e0ef;--smBg:#fff;--smInk:#1f3b73;--smBorder:#e3e9f6;--smShadow:0 6px 16px rgba(30,50,100,.08),inset 4px 0 0 #14a38b;
 --sm2Bg:transparent;--sm2Ink:#4a5878;--sm2Border:#cdd6ea;
 }
@@ -210,10 +202,94 @@ button.gPill[aria-expanded="true"]{background:var(--accent);color:var(--accentIn
 .decNote .dnW i{font-style:normal}
 .decNote .dnW .dnRu{color:var(--ru);font-size:14.5px}
 .decNote .dnSec + .dnList{margin-top:0}
-</style></head><body>
+</style><meta name="theme-color" content="#f4f6fc">
+<link rel="icon" href="data:,">
+<style id="split-upgrade">
+/* ===== 과제 사이트 디자인 업그레이드 (A 밝은 카드형 유지) ===== */
+:root{--bg:#f4f6fc;--accent:#3358e0;--accentGlow:rgba(51,88,224,.30);--tagInk:#2646c0;--tagBg:#eaefff;--chipBorder:#d9e1f7;--hdr:rgba(255,255,255,.92);--shadow:0 14px 34px rgba(34,52,110,.09);--shadowSm:0 2px 10px rgba(34,52,110,.06);--playBg:#e9eeff;--r:18px}
+body{background:var(--bg);word-break:keep-all}
+.ruFlow,.ruSent,.dnRu,.dnQuote{word-break:normal;overflow-wrap:break-word}
+
+/* ---- 상단 바: 얇게 고정, 제목·컨트롤은 본문 흐름 ---- */
+.view>header{display:contents}
+.view>header>.headRow:first-child{position:sticky;top:0;z-index:30;margin:0;padding:9px 14px;gap:8px;align-items:center;flex-wrap:nowrap;background:var(--hdr);-webkit-backdrop-filter:saturate(1.4) blur(14px);backdrop-filter:saturate(1.4) blur(14px);border-bottom:1px solid var(--hdrBorder);box-shadow:0 6px 20px rgba(34,52,110,.07)}
+.view>header>*{margin-left:14px!important;margin-right:14px!important}
+.view>header>.headRow:first-child{margin-left:0!important;margin-right:0!important}
+.view:not(#view-archive)>header>.headRow:first-child>div{display:none}
+header .headLabel{font-size:16px;font-weight:800;letter-spacing:-.01em;line-height:1.3}
+.homeBtn{padding:6px 15px;min-height:34px;font-size:14px;font-weight:700;letter-spacing:-.01em}
+.homeBtn.archBack{background:var(--seg)!important;color:var(--ink)!important;box-shadow:none}
+.pageTitle{margin:16px 14px 2px!important}
+.pageTitle h2{margin:0;font-size:21px;line-height:1.32;font-weight:800;letter-spacing:-.02em}
+.pageTitle p{margin:4px 0 0;font-size:12px;color:var(--muted)}
+.readAudioWrap{margin:12px 14px 4px!important}
+.voiceBox{margin-top:12px!important}
+.controls{margin-top:8px;padding-bottom:1px}
+#view-eze9 .voiceBox,#view-eze9 .controls span,#view-eze9 .controls [data-rate]{display:none}
+.turnHead:empty{display:none}
+main{max-width:760px;padding:14px 12px 56px}
+.note{border-style:solid;border-color:var(--cardBorder);background:#fff;box-shadow:var(--shadowSm);border-radius:14px;line-height:1.55}
+
+/* ---- 홈 ---- */
+.home{background:var(--homeBgImg);align-items:stretch;justify-content:flex-start;max-width:520px;margin:0 auto;padding:max(44px,7svh) 20px 40px;text-align:center}
+.homeHero{margin-bottom:22px}
+.homeMark{width:60px;height:60px;margin:0 auto 14px;border-radius:50%;display:flex;align-items:center;justify-content:center;font:700 28px/1 'PT Serif','Charis SIL',Georgia,serif;color:var(--accent);background:#fff;box-shadow:0 0 0 5px rgba(51,88,224,.09),0 10px 24px rgba(51,88,224,.18)}
+.homeEyebrow{margin:0 0 8px;font-size:12.5px;font-weight:800;letter-spacing:.16em;color:var(--accent)}
+.home h1{margin:0!important;font-size:32px!important;line-height:1.22!important;letter-spacing:-.01em!important;font-weight:800;text-wrap:balance}
+.dailyTop{margin:0 0 20px;justify-content:center}
+.dailyBtn{border-radius:999px;box-shadow:var(--shadowSm)}
+.dailyPanel{align-self:center;width:100%;margin-bottom:18px}
+.homeSec{margin-top:6px}
+.homeLabel{margin:22px 4px 10px;text-align:left;font-size:13px;font-weight:800;letter-spacing:.08em;color:var(--muted)}
+.asgCard,.archCard{display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:14px 16px 14px 14px;border-radius:22px;background:#fff;border:1px solid var(--cardBorder);box-shadow:var(--shadow);color:var(--ink);cursor:pointer}
+.asgCard:active,.archCard:active{background:#f4f7ff;border-color:#c9d6fa;transform:scale(.985)}
+.asgDate{flex:0 0 66px;height:66px;border-radius:18px;background:linear-gradient(145deg,#4d78f5,#2b49c9);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 8px 18px rgba(51,88,224,.32)}
+.asgDate b{font-size:21px;line-height:1.1;font-weight:800;letter-spacing:-.02em}
+.asgDate i{font-style:normal;font-size:11px;font-weight:700;opacity:.9;margin-top:3px}
+.asgBody{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.asgKind{font-size:12.5px;font-weight:800;color:var(--accent);letter-spacing:.02em}
+.asgTitle{font-size:19px;font-weight:800;letter-spacing:-.015em;line-height:1.3}
+.asgGo{font-size:28px;line-height:1;color:#a9b6d6;padding-bottom:3px}
+.archIcon{flex:0 0 44px;height:44px;border-radius:14px;background:var(--tagBg);color:var(--accent);display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:800}
+.archCard{padding:12px 16px 12px 12px}
+.home .hint{margin-top:30px;font-size:12.5px}
+
+/* ---- 지난 연설 목록 ---- */
+.archList{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.archItem{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:12px 14px 12px 12px;border-radius:18px;background:#fff;border:1px solid var(--cardBorder);box-shadow:var(--shadowSm);color:var(--ink);cursor:pointer;min-height:68px}
+.archItem:active{background:#f4f7ff;border-color:#c9d6fa;transform:scale(.99)}
+.archChip{flex:0 0 66px;min-height:44px;padding:5px 4px;border-radius:13px;background:var(--tagBg);color:var(--tagInk);display:flex;align-items:center;justify-content:center;text-align:center;font-size:13.5px;font-weight:800;line-height:1.2;letter-spacing:-.01em}
+.archChip.none{color:#94a0bd;background:var(--seg);font-size:18px}
+.archTxt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.archTxt b{font-size:15px;font-weight:700;line-height:1.4;letter-spacing:-.01em;word-break:keep-all;overflow-wrap:anywhere}
+.archTxt i{font-style:normal;font-size:12px;color:var(--muted);font-weight:600}
+
+/* ---- 본문 카드 ---- */
+.card{border-radius:24px;padding:16px 12px;box-shadow:var(--shadow)}
+.turnBlock{border-radius:18px;padding:14px 14px 12px;box-shadow:var(--shadowSm)}
+.turnBlock .turnHead{margin-bottom:8px}
+.tag{border-radius:12px;font-weight:700}
+.asgHost{font-weight:700}
+.sectionTitle{font-size:13px}
+.ruSent{border-radius:8px}
+.koLine{border-radius:10px;font-size:14.5px;line-height:1.65}
+.decNote{border-radius:14px}
+button.gPill{padding:5px 10px 5px;font-size:11.5px}
+button.readAudioBtn{min-height:42px;padding:8px 20px;font-size:15.5px;box-shadow:0 6px 16px var(--accentGlow)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+.turnBlock>.sectionTitle:first-child{margin-top:0!important}
+
+</style>
+</head><body>
 
 <div id="view-home" class="view">
  <div class="home">
+  <div class="homeHero">
+   <div class="homeMark" aria-hidden="true">Р</div>
+   <p class="homeEyebrow">집회 과제</p>
+   <h1>Русский язык Попробуйте~</h1>
+  </div>
   <div class="dailyTop"><button class="dailyBtn" onclick="toggleDailyPanel()">📖 일용할 성구</button> <button class="dailyBtn" id="dailyToggleBtn" onclick="toggleDailyPanel()">펼치기</button></div>
   <div class="dailyPanel" id="dailyPanel">
     <div class="dDate">일용할 성구 · Воскресенье, 8 ноября (2026년 11월 8일 일요일)</div>
@@ -221,18 +297,26 @@ button.gPill[aria-expanded="true"]{background:var(--accent);color:var(--accentIn
     <div class="dBody" id="dailyBody"></div>
     <div class="dSrc">(강세는 러시안그램을 통해서 확인했습니다) 문장을 누르면 남자 목소리로 읽어줘요.</div>    <div class="dSrc">출처: JW 온라인 라이브러리 «Исследуем Писание каждый день 2026» 2026-11-08 러시아어 일용할 성구 (wol.jw.org에서 가져옴) · <a href="https://wol.jw.org/ru/wol/h/r2/lp-u/2026/11/8" target="_blank" rel="noopener">러시아어 원문 페이지 열기</a></div>
   </div>
-  <h1 style="font-size:34px;letter-spacing:0;line-height:1.25">Русский язык Попробуйте~</h1>
-  <div class="mainBtns ettoEntry">
-    <a class="etto" href="etto.html">에떠해설</a>
-  </div>
-  <div class="sectionTitle">실연연습</div>
-  <div class="smallBtns">
-    <button class="drama" onclick="showView('eze9')">2027년 1/1(금) 성경 낭독, 에스겔 9:1-11</button>
-    <button class="drama" onclick="showView('archive')">지난 연설 보기</button>
-  </div>
-  <p class="hint">버튼을 누르면 각 준비 내용을 볼 수 있어요</p><p class="hint" style="margin-top:4px;font-size:11px">버전 2026-12-08 · 포함 기능 v2</p>
+  <section class="homeSec">
+   <h2 class="homeLabel">이번 과제</h2>
+   <button type="button" class="asgCard" onclick="showView('eze9')">
+    <span class="asgDate"><b>1/1</b><i>금요일</i></span>
+    <span class="asgBody"><span class="asgKind">성경 낭독</span><span class="asgTitle">에스겔 9:1–11</span></span>
+    <span class="asgGo" aria-hidden="true">›</span>
+   </button>
+  </section>
+  <section class="homeSec">
+   <h2 class="homeLabel">지난 과제</h2>
+   <button type="button" class="archCard" onclick="showView('archive')">
+    <span class="archIcon" aria-hidden="true">✓</span>
+    <span class="asgBody"><span class="asgTitle">지난 연설 보기</span></span>
+    <span class="asgGo" aria-hidden="true">›</span>
+   </button>
+  </section>
+  <p class="hint">버튼을 누르면 각 준비 내용을 볼 수 있어요</p>
  </div>
 </div>
+
 
 <div id="view-reference" class="view"></div>
 <div id="view-gleb" class="view"></div>
@@ -312,7 +396,7 @@ const ARCHIVE=[
  {label:'10월 30일 10분 연설 (예레미야 48장)', view:'pro10'},
  {label:'실연 — 대화 시작하기 (집호 방문 전파)', view:'drama'},
 ];
-function renderArchive(){const el=document.getElementById('view-archive');el.innerHTML=`<header><div class="headRow"><button class="homeBtn" onclick="showView('home')">홈으로</button><div class="headLabel">지난 연설 목록</div></div></header><main><section class="card"><div class="controls">${ARCHIVE.map(a=>`<button onclick="openArchived('${a.view}')">${a.label}</button>`).join('')}</div></section></main>`;}
+function renderArchive(){const el=document.getElementById('view-archive');const RE=/^((?:\d+\/\d+|\d+월 [\d–-]+일|\d+월 \d+일))(?:\(([^)]*)\))?\s+(?:(\d{1,2}:\d{2})\s+)?(.*)$/;const WD={'월':'월요일','화':'화요일','수':'수요일','목':'목요일','금':'금요일','토':'토요일','일':'일요일'};el.innerHTML='<header><div class="headRow"><button class="homeBtn" onclick="showView(\'home\')">홈으로</button><div class="headLabel">지난 연설 보기</div></div></header><main><ul class="archList">'+ARCHIVE.map(a=>{const m=a.label.match(RE);let d='',meta='',t=a.label;if(m){d=m[1];t=m[4];meta=[m[2]?(WD[m[2]]||m[2]):'',m[3]||''].filter(Boolean).join(' · ');}return '<li><button type="button" class="archItem" onclick="openArchived(\''+a.view+'\')"><span class="archChip'+(d?'':' none')+'">'+(d||'•')+'</span><span class="archTxt"><b>'+t+'</b>'+(meta?'<i>'+meta+'</i>':'')+'</span><span class="asgGo" aria-hidden="true">›</span></button></li>';}).join('')+'</ul></main>';}
 let fromArchive=false;
 function openArchived(v){fromArchive=true;showView(v);fromArchive=false;}
 function addArchiveBack(name){if(!ARCHIVE.some(a=>a.view===name))return;const hb=document.querySelector('#view-'+name+' .homeBtn');if(hb&&!hb.parentNode.querySelector('.archBack')){const b=document.createElement('button');b.className='homeBtn archBack';b.textContent='지난 연설 목록';b.onclick=()=>showView('archive');hb.after(b);}}
@@ -588,7 +672,7 @@ showView('home');
   line.insertAdjacentElement('afterend',note);
   span.classList.add('gOpen');btn.setAttribute('aria-expanded','true');
   cur={note:note,span:span,btn:btn};
-  const hd=document.querySelector('#view-'+name+' header');
+  const hd=document.querySelector('#view-'+name+' header>.headRow');
   const top=hd?hd.getBoundingClientRect().bottom+8:0;
   const nb=note.getBoundingClientRect().bottom;
   if(nb>innerHeight-10){
@@ -617,94 +701,42 @@ showView('home');
 })();
 </script>
 <style>
-/* 에스겔 9장 낭독 화면(eze9): 낭독 녹음 플레이어 */
-#view-eze9 header .voiceBox{display:none}
-.readPlayer{margin:10px 0 2px;background:var(--card);border:1px solid var(--cardBorder);border-radius:var(--r);box-shadow:var(--shadowSm);padding:10px 12px 12px;user-select:none;-webkit-user-select:none}
-.rpTrack{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:12.5px;font-weight:700;font-variant-numeric:tabular-nums}
-.rpTrack .rpT{min-width:36px;text-align:center}
-.rpBar{position:relative;flex:1;height:28px;cursor:pointer;touch-action:none;-webkit-tap-highlight-color:transparent;outline:none}
-.rpBar::before{content:"";position:absolute;left:0;right:0;top:11px;height:6px;border-radius:99px;background:var(--seg)}
-.rpFill{position:absolute;left:0;top:11px;height:6px;width:0;border-radius:99px;background:var(--accent)}
-.rpKnob{position:absolute;top:5px;left:0;width:18px;height:18px;margin-left:-9px;border-radius:50%;background:#fff;border:3px solid var(--accent);box-shadow:0 2px 6px var(--accentGlow);box-sizing:border-box}
-.rpBar:focus-visible .rpKnob{outline:2px solid var(--accent);outline-offset:2px}
-.rpBtns{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:8px}
-.readPlayer button{min-height:48px;font-size:15px;font-weight:800;border-radius:999px;cursor:pointer}
-.readPlayer button.rpSk{flex:0 0 auto;min-width:84px;padding:0 14px;background:var(--btnBg);color:var(--accent);border:1px solid var(--btnBorder)}
-.readPlayer button.readAudioBtn{flex:1 1 auto;max-width:190px;padding:0 18px;background:var(--accent);color:var(--accentInk);border:1px solid var(--accent);box-shadow:0 4px 12px var(--accentGlow)}
-.readPlayer button.readAudioBtn.playing{background:var(--card);color:var(--accent);box-shadow:none}
-.readPlayer button.rpSk:active{background:var(--actBg);border-color:var(--actBorder)}
+/* 에스겔 9장 낭독 화면: 낭독 음성 듣기 버튼 */
+.readAudioWrap{margin:10px 0 2px}
+button.readAudioBtn{display:inline-flex;align-items:center;gap:6px;min-height:38px;padding:7px 18px;font-size:15px;font-weight:800;border-radius:999px;background:var(--accent);color:var(--accentInk);border:1px solid var(--accent);box-shadow:0 4px 12px var(--accentGlow);cursor:pointer}
+button.readAudioBtn.playing{background:var(--card);color:var(--accent);border-color:var(--accent);box-shadow:none}
 </style>
 <script>
-/* 에스겔 9:1-11 낭독 화면(eze9)에서만: jw.org 러시아어 낭독 음성 플레이어(전체 듣기·일시정지·5초 뒤로/앞으로·진행 막대). 러시아어 문장을 누르면 그 문장 구간만 재생. 속도는 항상 1배. 다른 화면은 기존 TTS 그대로. */
+/* 에스겔 9:1-11 낭독 화면(eze9)에서만: '▶ 낭독 듣기' 버튼 = jw.org 러시아어 낭독 음성 전체, 러시아어 문장을 누르면 그 문장 구간만 재생. 다른 화면은 기존 TTS 그대로. */
 (function(){
- const SRC='audio/reading/eze9_1-11.mp3', DUR0=165.74;
+ const SRC='audio/reading/eze9_1-11.mp3';
  const SEGS=[[0.2, 7.36], [8.02, 12.78], [14.94, 23.28], [24.12, 28.76], [29.46, 32.92], [34.32, 49.08], [50.92, 64.86], [66.76, 73.4], [73.96, 77.88], [78.5, 83.58], [83.8, 87.42], [87.94, 90.32], [91.8, 95.18], [96.16, 102.16], [102.62, 103.42], [104.84, 108.2], [109.38, 113.24], [114.28, 118.96], [119.26, 125.3], [126.38, 132.78], [133.42, 139.32], [140.16, 145.58], [146.72, 150.76], [151.36, 153.62], [154.88, 165.55]];
- /* au=오디오, mode=null|'full'|'seg', resume=true일 때만(사용자가 일시정지했거나 직접 위치를 옮긴 경우) 지금 위치에서 이어 재생. 그 밖에는 처음(0초)부터. */
- let au=null, mode=null, segEnd=0, segEl=null, raf=0, resume=false, drag=false;
- const fmt=s=>{s=Math.max(0,Math.floor(s||0));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');};
- const dur=()=>(au&&isFinite(au.duration)&&au.duration>1)?au.duration:DUR0;
- const isPlaying=()=>!!(au&&!au.paused&&!au.ended);
- function audio(){if(!au){au=new Audio();au.preload='auto';au.src=SRC;au.playbackRate=1;au.defaultPlaybackRate=1;
-   au.addEventListener('ended',()=>{mode=null;resume=false;clearSeg();try{au.currentTime=0;}catch(e){}ui();});
-   au.addEventListener('pause',ui);au.addEventListener('play',()=>{ui();loop();});
-   au.addEventListener('timeupdate',()=>{segCheck();ui();});
-   au.addEventListener('loadedmetadata',ui);au.addEventListener('durationchange',ui);au.addEventListener('seeked',ui);}
+ let au=null, mode=null, segEnd=0, segEl=null, raf=0;
+ function audio(){if(!au){au=new Audio();au.preload='auto';au.src=SRC;
+   au.addEventListener('ended',()=>{mode=null;clearSeg();updateBtn();});
+   au.addEventListener('pause',()=>{if(!au.ended)updateBtn();});
+   au.addEventListener('play',updateBtn);}
   return au;}
- function clearSeg(){if(segEl){segEl.classList.remove('playing');segEl=null;}segEnd=0;}
- function stopAll(){if(au&&!au.paused)au.pause();mode=null;resume=false;clearSeg();ui();}
- function segCheck(){if(mode==='seg'&&au&&segEnd&&au.currentTime>=segEnd){au.pause();mode=null;resume=false;clearSeg();ui();}}
- function loop(){cancelAnimationFrame(raf);const t=()=>{if(!au||au.paused)return;segCheck();ui();raf=requestAnimationFrame(t);};raf=requestAnimationFrame(t);}
- function ui(){
-  const b=document.getElementById('readAudioBtn');
-  const on=isPlaying();
-  if(b){b.textContent=on?'⏸ 일시정지':'▶ 낭독 듣기';b.classList.toggle('playing',on);b.setAttribute('aria-pressed',on?'true':'false');}
-  const bar=document.getElementById('rpBar');if(!bar)return;
-  const d=dur(), t=drag?dragT:(au?au.currentTime:0), f=Math.max(0,Math.min(1,t/d));
-  document.getElementById('rpFill').style.width=(f*100)+'%';
-  document.getElementById('rpKnob').style.left=(f*100)+'%';
-  document.getElementById('rpCur').textContent=fmt(t);
-  document.getElementById('rpDur').textContent=fmt(d);
-  bar.setAttribute('aria-valuenow',String(Math.round(t)));bar.setAttribute('aria-valuemax',String(Math.round(d)));
-  bar.setAttribute('aria-valuetext',fmt(t)+' / '+fmt(d));
- }
- /* 재생 시작: 재생은 사용자의 터치 안에서 바로 호출하고(iOS), 메타데이터가 아직 없으면 로드 뒤에 시작 위치로 이동(그동안 음소거) */
- function startAt(t,m){
-  const a=audio();mode=m;
-  const fail=()=>{a.muted=false;mode=null;clearSeg();ui();};
-  if(a.readyState>=1||t<=0){try{if(a.readyState>=1)a.currentTime=t;}catch(e){}const p=a.play();if(p&&p.catch)p.catch(fail);}
-  else{a.muted=true;
-   a.addEventListener('loadedmetadata',()=>{try{a.currentTime=t;}catch(e){}a.addEventListener('seeked',()=>{a.muted=false;},{once:true});setTimeout(()=>{a.muted=false;},1500);},{once:true});
-   const p=a.play();if(p&&p.catch)p.catch(fail);}
-  ui();loop();}
- function seekTo(t){const a=audio();t=Math.max(0,Math.min(t,dur()-0.05));
-  if(mode==='seg'){mode='full';clearSeg();}
-  resume=true;if(mode===null)mode='full';
-  const go=()=>{try{a.currentTime=t;}catch(e){}ui();};
-  if(a.readyState>=1)go();else{a.addEventListener('loadedmetadata',go,{once:true});a.load();}
-  ui();}
+ function clearSeg(){if(segEl){segEl.classList.remove('playing');segEl=null;}segEnd=0;cancelAnimationFrame(raf);}
+ function stopAll(){if(au&&!au.paused)au.pause();mode=null;clearSeg();updateBtn();}
+ function updateBtn(){const b=document.getElementById('readAudioBtn');if(!b)return;const on=!!(au&&!au.paused&&mode==='full');b.textContent=on?'⏸ 일시정지':'▶ 낭독 듣기';b.classList.toggle('playing',on);b.setAttribute('aria-pressed',on?'true':'false');}
+ function watch(){cancelAnimationFrame(raf);const tick=()=>{if(!au||mode!=='seg')return;if(au.currentTime>=segEnd){au.pause();mode=null;clearSeg();return;}raf=requestAnimationFrame(tick);};raf=requestAnimationFrame(tick);}
  window.toggleReadingAudio=function(){const a=audio();
-  if(isPlaying()){a.pause();if(mode==='seg'){mode='full';clearSeg();}resume=true;ui();return;}
-  const at=(resume&&!a.ended)?a.currentTime:0;
+  if(mode==='full'&&!a.paused){a.pause();updateBtn();return;}
+  const fromSeg=mode==='seg';
   stopSpeakQuiet();
-  resume=false;clearSeg();startAt(at,'full');};
- window.readingSkip=function(dt){const a=audio();seekTo((a.readyState>=1?a.currentTime:0)+dt);};
+  if(fromSeg){try{a.currentTime=0;}catch(e){}}
+  else if(a.ended){try{a.currentTime=0;}catch(e){}}
+  
+  mode='full';const p=a.play();if(p&&p.catch)p.catch(()=>{mode=null;updateBtn();});updateBtn();};
  function playSeg(i,el){if(i<0||i>=SEGS.length)return;const a=audio();
-  const same=mode==='seg'&&segEl===el&&isPlaying();
-  if(!a.paused)a.pause();mode=null;resume=false;clearSeg();
+  const same=mode==='seg'&&segEl===el&&!a.paused;
+  if(!a.paused)a.pause();mode=null;clearSeg();
   stopSpeakQuiet();
-  if(same){ui();return;}
+  if(same)return;
   const [st,en]=SEGS[i];
-  segEnd=en;segEl=el;if(el)el.classList.add('playing');
-  startAt(st,'seg');}
- let dragT=0;
- function wireBar(bar){
-  const at=ev=>{const r=bar.getBoundingClientRect();return Math.max(0,Math.min(1,(ev.clientX-r.left)/r.width))*dur();};
-  bar.addEventListener('pointerdown',ev=>{ev.preventDefault();drag=true;dragT=at(ev);try{bar.setPointerCapture(ev.pointerId);}catch(e){}ui();});
-  bar.addEventListener('pointermove',ev=>{if(!drag)return;dragT=at(ev);ui();});
-  const end=ev=>{if(!drag)return;drag=false;seekTo(dragT);};
-  bar.addEventListener('pointerup',end);bar.addEventListener('pointercancel',()=>{drag=false;ui();});
-  bar.addEventListener('keydown',ev=>{if(ev.key==='ArrowLeft'){ev.preventDefault();readingSkip(-5);}else if(ev.key==='ArrowRight'){ev.preventDefault();readingSkip(5);}});
- }
+  const go=()=>{try{a.currentTime=st;}catch(e){}mode='seg';segEnd=en;segEl=el;if(el)el.classList.add('playing');const p=a.play();if(p&&p.catch)p.catch(()=>{mode=null;clearSeg();});watch();updateBtn();};
+  if(a.readyState>=1)go();else{a.addEventListener('loadedmetadata',go,{once:true});a.load();}}
  const oDec=window.speakDec;
  window.speakDec=function(name,i,el){if(name==='eze9'){playSeg(i,el);return;}stopAll();return oDec.apply(this,arguments);};
  const oText=window.speakText;
@@ -715,16 +747,29 @@ showView('home');
  if(oS)window.stopSpeak=function(){stopAll();return oS.apply(this,arguments);};
  const oR=window.renderDec;
  window.renderDec=function(name){const r=oR.apply(this,arguments);
-  if(name==='eze9'){const v=document.getElementById('view-eze9');const hd=v&&v.querySelector('header');
-   if(hd){const ctl=hd.querySelector('.controls');if(ctl)ctl.remove();
-    const nt=v.querySelector('main .note');if(nt)nt.textContent='🎧 위 플레이어로 낭독 전체를 듣거나, 러시아어 문장을 누르면 그 문장만 들려줘요.';
-    if(!hd.querySelector('#readAudioBtn')){const w=document.createElement('div');w.className='readPlayer';
-     w.innerHTML='<div class="rpTrack"><span class="rpT" id="rpCur">0:00</span><div class="rpBar" id="rpBar" role="slider" tabindex="0" aria-label="낭독 재생 위치" aria-valuemin="0" aria-valuenow="0"><div class="rpFill" id="rpFill"></div><div class="rpKnob" id="rpKnob"></div></div><span class="rpT" id="rpDur">2:46</span></div>'
-      +'<div class="rpBtns"><button type="button" class="rpSk" onclick="readingSkip(-5)" aria-label="5초 뒤로">⟲ 5초</button><button type="button" class="readAudioBtn" id="readAudioBtn" aria-pressed="false" onclick="toggleReadingAudio()">▶ 낭독 듣기</button><button type="button" class="rpSk" onclick="readingSkip(5)" aria-label="5초 앞으로">5초 ⟳</button></div>';
-     hd.appendChild(w);wireBar(w.querySelector('#rpBar'));audio();}}
-   ui();}
+  if(name==='eze9'){const v=document.getElementById('view-eze9');const row=v&&v.querySelector('header .headRow');
+   if(row&&!v.querySelector('#readAudioBtn')){const w=document.createElement('div');w.className='readAudioWrap';
+    w.innerHTML='<button type="button" class="readAudioBtn" id="readAudioBtn" aria-pressed="false" onclick="toggleReadingAudio()">▶ 낭독 듣기</button>';
+    row.after(w);audio();}
+   updateBtn();}
   return r;};
- window.__readingAudio={audio:()=>au,mode:()=>mode,segs:SEGS,resume:()=>resume};
+ window.__readingAudio={audio:()=>au,mode:()=>mode,segs:SEGS};
+})();
+</script>
+<script>
+/* 제목을 얇은 상단 바 대신 본문 맨 위에 크게 보여 주는 보조 스크립트 (기능 변경 없음) */
+(function(){
+ function decorate(){
+  var v=document.querySelector('.view.show'); if(!v||v.id==='view-home'||v.id==='view-archive')return;
+  var h=v.querySelector(':scope>header'); if(!h||h.querySelector(':scope>.pageTitle'))return;
+  var row=h.querySelector(':scope>.headRow'); var lab=row&&row.querySelector('.headLabel'); if(!lab)return;
+  var w=document.createElement('div'); w.className='pageTitle';
+  var t=document.createElement('h2'); t.textContent=lab.textContent; w.appendChild(t);
+  var sub=lab.nextElementSibling; if(sub&&sub.textContent.trim()){var p=document.createElement('p'); p.textContent=sub.textContent; w.appendChild(p);}
+  row.after(w);
+ }
+ var o=window.showView;
+ window.showView=function(){var r=o.apply(this,arguments); try{decorate();}catch(e){} return r;};
 })();
 </script>
 </body></html>
