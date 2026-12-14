@@ -1,367 +1,521 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0">
+<meta name="theme-color" content="#faf6ee">
+<link rel="icon" href="data:,">
 <title>에떠해설</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;600;700&family=Noto+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Noto+Serif+KR:wght@400;500;600;700&family=Cormorant+Garamond:wght@500;600&display=swap" rel="stylesheet">
 <style>
+:root{--bg:#faf6ee;--card:#fffdf8;--gold:#b08d4f;--gold2:#8a6a32;--ink:#2a2418;--mute:#9a8f7c;--mute2:#7d725f;--line:#e8dcc0;--g1:#c39a4d;--g2:#86602a}
 *{box-sizing:border-box}
-[hidden]{display:none !important}
-html{scroll-padding-top:72px;scroll-padding-bottom:220px}
-body{margin:0;font-family:system-ui,-apple-system,'Noto Sans KR','Noto Sans',sans-serif;background:linear-gradient(180deg,#eef2ff,#f6f7f9);color:#17202a;min-height:100svh}
-header{position:sticky;top:0;z-index:10;background:#fff;border-bottom:1px solid #ddd;padding:12px 14px}
-.headRow{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.headLabel{font-size:18px;font-weight:800}
-.homeBtn{font-size:15px;font-weight:800;background:#17202a;color:#fff;border:1px solid #17202a;border-radius:9px;padding:7px 14px;min-height:36px;white-space:nowrap;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;touch-action:manipulation}
-main{max-width:640px;margin:0 auto;padding:16px 14px calc(210px + env(safe-area-inset-bottom))}
-.note{font-size:13px;color:#666;line-height:1.6;background:#fff;border:1px dashed #bbb;border-radius:10px;padding:10px 12px;margin:0 0 14px}
-.yearNav,.monthNav{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
-.yearBtn,.monthBtn,.monthBack,.ettoDate{scroll-margin-top:76px}
-.yearBtn,.monthBtn,.monthBack{min-height:48px;font-size:17px;font-weight:800;border-radius:12px;padding:10px 16px;touch-action:manipulation;cursor:pointer}
-.yearBtn[aria-pressed="true"],.monthBtn[aria-pressed="true"]{background:#2456a6;color:#fff;border-color:#2456a6}
-.dateHead{display:flex;align-items:center;gap:10px;margin:0 0 12px}
-.monthCrumb{margin:0;font-size:16px;font-weight:800;color:#2456a6}
-.ettoList{display:flex;flex-direction:column;gap:12px}
-.ettoItem{background:#fff;border:1px solid #dde2e8;border-radius:14px;padding:12px}
-.ettoDate{font-size:18px;font-weight:800;padding:14px 12px;min-height:56px;border-radius:12px;width:100%;background:#2456a6;color:#fff;border:1px solid #2456a6;cursor:pointer;touch-action:manipulation}
-.ettoDate.is-current{background:#173a75}
-.ettoDate:active{background:#dceaff;color:#17202a;border-color:#5b8def}
-.ettoDate:focus-visible,.homeBtn:focus-visible,.yearBtn:focus-visible,.monthBtn:focus-visible,.transport button:focus-visible,.monthBack:focus-visible{outline:3px solid #5b8def;outline-offset:3px}
-.ettoDur{margin:8px 0 0;font-size:13px;color:#667;font-weight:700}
-.ettoCaveat{margin:6px 0 0;font-size:12.5px;line-height:1.5;color:#8a5a00}
-.player{position:fixed;left:0;right:0;bottom:0;z-index:40;background:#fff;border-top:1px solid #c5d0dc;box-shadow:0 -8px 24px rgba(23,32,42,.16);padding:10px 14px calc(14px + env(safe-area-inset-bottom));touch-action:none}
-.playerInner{max-width:640px;margin:0 auto}
-.playerLabel{margin:0;height:24px;line-height:24px;font-size:15px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.transport{display:flex;gap:8px;margin-top:8px}
-.transport button{flex:1 1 0;min-height:64px;font-size:17px;font-weight:800;border-radius:12px;touch-action:none;cursor:pointer}
-#playBtn{background:#2456a6;color:#fff;border-color:#2456a6}
-#pauseBtn,#stopBtn{background:#17202a;color:#fff;border-color:#17202a}
-#playerAudio{display:block;width:100%;height:54px;margin:12px 0 0;touch-action:pan-x}
-@media(min-width:700px){.ettoDate{font-size:20px}}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;min-height:100vh;color:var(--ink);font-family:"Noto Sans KR","Noto Sans",system-ui,-apple-system,sans-serif;background:radial-gradient(ellipse at top,#ffffff 0%,var(--bg) 65%) fixed;word-break:keep-all;overflow-wrap:break-word;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.ru-t,.foot{word-break:normal;overflow-wrap:break-word}
+.page{max-width:520px;margin:0 auto;padding:44px 20px calc(48px + env(safe-area-inset-bottom))}
+
+/* hero */
+.hero{text-align:center;margin-bottom:26px}
+.mark{width:64px;height:64px;margin:0 auto 16px;border:1px solid var(--gold);border-radius:50%;display:flex;align-items:center;justify-content:center;background:#fff;box-shadow:0 0 0 4px var(--bg),0 0 0 5px #b08d4f66,0 6px 16px #b08d4f22;color:var(--gold2)}
+.mark svg{width:30px;height:30px}
+.hero h1{margin:0;font-size:30px;font-weight:800;letter-spacing:-.03em;line-height:1.25}
+.hero p{margin:8px 0 0;font-size:13.5px;color:var(--mute2)}
+.orn{display:flex;align-items:center;gap:12px;margin:22px auto 0;width:60%;color:var(--gold)}
+.orn::before,.orn::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,var(--gold))}
+.orn::after{background:linear-gradient(90deg,var(--gold),transparent)}
+
+.secHead{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:0 2px 12px}
+.secHead h2{margin:0;font-size:13px;font-weight:800;letter-spacing:.1em;color:var(--gold2)}
+.secHead span{font-size:12px;color:var(--mute)}
+
+/* 최신 녹음: 큰 재생 버튼 */
+.latest{display:flex;flex-direction:column;gap:12px;margin:0 0 34px}
+.big{position:relative;overflow:hidden;display:flex;align-items:center;gap:16px;width:100%;min-height:92px;padding:16px 18px;text-align:left;border:0;border-radius:24px;cursor:pointer;color:#fff;background:linear-gradient(135deg,var(--g1),var(--g2));box-shadow:0 14px 28px #8a62282e,inset 0 1px 0 #ffffff55;text-shadow:0 1px 1px #0003;transition:transform .12s,box-shadow .2s,filter .2s}
+.big:active{transform:scale(.985)}
+.big:focus-visible,.row:focus-visible,.grpHead:focus-visible{outline:3px solid #3b82f6;outline-offset:3px}
+.big .ico{flex:0 0 56px;height:56px;border-radius:50%;background:#ffffff2e;border:1.5px solid #ffffff88;display:flex;align-items:center;justify-content:center;text-shadow:none}
+.big .ico svg{width:24px;height:24px;fill:#fff}
+.big .tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.big .tl{font-size:21px;font-weight:800;letter-spacing:-.02em;line-height:1.25}
+.big .dt{font-size:13px;font-weight:500;opacity:.92;letter-spacing:-.005em}
+.big .new{align-self:flex-start;font-size:10.5px;font-weight:800;letter-spacing:.1em;background:#fff;color:var(--gold2);border-radius:999px;padding:2px 9px;text-shadow:none;margin-bottom:3px}
+.big .eq{flex:0 0 auto;display:none;align-items:flex-end;gap:3px;height:22px;margin-right:2px}
+.big .eq i{width:4px;background:#fff;border-radius:2px;height:8px}
+.big.is-playing{background:linear-gradient(135deg,#7a5522,#4b3414);box-shadow:0 16px 32px #4b341455,inset 0 1px 0 #ffffff33}
+.big.is-playing .eq{display:flex}
+.big.is-playing .eq i{animation:eq 1s ease-in-out infinite}
+.big.is-playing .eq i:nth-child(2){animation-delay:.2s}.big.is-playing .eq i:nth-child(3){animation-delay:.4s}
+@keyframes eq{0%,100%{height:6px}50%{height:22px}}
+.big .fill{position:absolute;left:0;bottom:0;height:4px;width:0;background:#fff;opacity:.9}
+.latestItem{display:flex;flex-direction:column}
+.seekWrap{padding:10px 8px 0}
+.seek{-webkit-appearance:none;appearance:none;width:100%;height:28px;background:transparent;margin:0;cursor:pointer}
+.seek::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(90deg,var(--gold) var(--p,0%),#e5d8ba var(--p,0%))}
+.seek::-moz-range-track{height:6px;border-radius:3px;background:#e5d8ba}
+.seek::-moz-range-progress{height:6px;border-radius:3px;background:var(--gold)}
+.seek::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:#fff;border:2px solid var(--gold2);margin-top:-7px;box-shadow:0 2px 6px #8a6a3244}
+.seek::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:#fff;border:2px solid var(--gold2)}
+.seek:focus-visible{outline:3px solid #3b82f6;outline-offset:2px;border-radius:6px}
+
+/* 지난 녹음: 접고 펴는 월별 묶음 */
+.older{margin:0 0 40px}
+.grp{background:linear-gradient(180deg,#ffffff,#fbf6ec);border:1px solid #d9c49a;border-radius:18px;box-shadow:0 6px 18px #8a6a3214,inset 0 1px 0 #fff;margin:0 0 12px;overflow:hidden}
+.grpHead{display:flex;align-items:center;gap:10px;width:100%;padding:17px 18px;background:transparent;border:0;text-align:left;cursor:pointer;font-size:17px;font-weight:700;letter-spacing:-.01em}
+.grpHead .nm{flex:1}
+.grpHead .cnt{font-size:12px;font-weight:700;color:var(--gold2);background:#f3ead4;border-radius:999px;padding:3px 10px}
+.grpHead .chev{width:20px;height:20px;color:var(--gold);transition:transform .25s}
+.grpHead[aria-expanded="true"] .chev{transform:rotate(90deg)}
+.grpHead[aria-expanded="true"]{border-bottom:1px solid #eadfc4}
+.grpBody{display:grid;grid-template-rows:0fr;transition:grid-template-rows .28s ease;visibility:hidden}
+.grpBody.open{grid-template-rows:1fr;visibility:visible}
+.grpBody>div{overflow:hidden;min-height:0}
+.grpList{padding:8px 10px 10px;display:flex;flex-direction:column;gap:6px}
+.rowWrap{border-radius:14px;transition:background .15s}
+.rowWrap.is-playing{background:#f6ecd3}
+.row{display:flex;align-items:center;gap:13px;width:100%;padding:11px 8px;background:transparent;border:0;text-align:left;cursor:pointer;border-radius:14px}
+.row:active{background:#efe4c8}
+.row .ico{flex:0 0 42px;height:42px;border-radius:50%;border:1px solid var(--gold);background:#fff;display:flex;align-items:center;justify-content:center;color:var(--gold2)}
+.row .ico svg{width:16px;height:16px;fill:currentColor}
+.row .tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.row .tl{font-size:15.5px;font-weight:600;line-height:1.35}
+.row .dt{font-size:12.5px;color:var(--mute2)}
+.row.is-playing .ico{background:var(--gold2);border-color:var(--gold2);color:#fff}
+.cav{margin:0 10px 8px 63px;font-size:11.5px;line-height:1.5;color:#8a5a00}
+.rowWrap .seekWrap{padding:0 12px 6px 63px}
+
+/* ===== jw2 노래 칸 (글렙의 러시아어 페이지에서 그대로 복사) ===== */
+.songs{margin-top:28px;text-align:left}
+.songs h2{margin:0 0 4px;font-size:18px;font-weight:700;letter-spacing:-.02em;text-align:center;line-height:1.4}
+.songs .sub{color:var(--mute);font-size:13px;text-align:center;margin:0 0 18px}
+.day{margin:0 0 18px;padding:16px 14px 12px;background:linear-gradient(180deg,#ffffff,#fbf6ec);border:1px solid #d9c49a;border-radius:16px;box-shadow:0 6px 18px #8a6a3214,inset 0 1px 0 #fff}
+.day h3{margin:0 0 12px;font-size:15px;font-weight:700;color:var(--gold2);display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.day h3 span{font-weight:400;color:var(--mute);font-size:12px}
+a.song{display:flex;gap:12px;align-items:flex-start;text-decoration:none;color:var(--ink);padding:10px 8px;border-radius:12px;margin:0 -4px 6px;transition:background .15s}
+a.song:hover{background:#f3ead4}
+a.song:active{background:#efe4c8}
+.num{flex:0 0 40px;width:40px;height:40px;border-radius:50%;border:1px solid var(--gold);color:var(--gold2);font-weight:700;font-size:15px;display:flex;align-items:center;justify-content:center;background:#fff;margin-top:1px}
+.song-body{flex:1;min-width:0}
+.role{font-size:11px;color:var(--mute);letter-spacing:.04em;margin-bottom:2px}
+.ko-t{font-size:15px;font-weight:600;line-height:1.35}
+.ru-t{font-family:"Noto Sans",sans-serif;font-size:13px;color:var(--gold2);margin-top:3px;line-height:1.4}
+.song .arr{color:var(--gold);font-size:20px;align-self:center;padding-right:2px}
+.note{font-size:12px;color:var(--mute);line-height:1.5;margin:4px 2px 2px;text-align:left}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* ===== 절반 크기 · 고급스러운 정돈 (미리보기) ===== */
+:root{--bg:#f8f4ec;--card:#fffdf9;--gold:#b0925a;--gold2:#8b6d38;--ink:#2b2519;--mute:#a3977f;--mute2:#837862;--line:#e9dfc9;--hair:#e3d6b8;--serif:"Noto Serif KR","Noto Serif",serif}
+body{background:linear-gradient(180deg,#fdfbf6 0%,var(--bg) 420px) fixed}
+.page{max-width:500px;padding:52px 22px calc(56px + env(safe-area-inset-bottom))}
+
+/* hero */
+.hero{margin-bottom:38px}
+.mark{width:50px;height:50px;margin:0 auto 18px;border:1px solid #c9ad74;box-shadow:0 0 0 5px var(--bg),0 0 0 6px #c9ad7440;color:var(--gold2)}
+.mark svg{width:22px;height:22px;stroke-width:1.6}
+.hero h1{font-family:var(--serif);font-size:29px;font-weight:600;letter-spacing:.04em}
+.hero p{margin-top:10px;font-size:12.5px;font-weight:400;letter-spacing:.01em;color:var(--mute2)}
+.orn{margin-top:24px;width:44%;gap:10px}
+.orn::before{background:linear-gradient(90deg,transparent,#c9ad74)}
+.orn::after{background:linear-gradient(90deg,#c9ad74,transparent)}
+
+.secHead{margin:0 4px 14px;align-items:center}
+.secHead h2{font-family:var(--serif);font-size:13px;font-weight:600;letter-spacing:.18em;color:var(--gold2)}
+.secHead h2::before{content:"";display:inline-block;width:14px;height:1px;background:var(--gold);vertical-align:middle;margin:0 8px 3px 0;opacity:.8}
+.secHead span{font-size:11.5px;letter-spacing:.02em}
+
+/* 최신 녹음: 절반 크기, 아이보리 카드 + 가는 금선 */
+.latest{gap:8px;margin:0 0 44px}
+.big{min-height:50px;gap:14px;padding:8px 16px 8px 12px;border-radius:12px;color:var(--ink);background:linear-gradient(180deg,#ffffff,#fdf9f1);border:1px solid var(--hair);box-shadow:0 1px 2px #8a6a320d,0 6px 16px -10px #8a6a3226;text-shadow:none;transition:border-color .2s,box-shadow .2s,background .2s}
+.latestItem:first-child .big{min-height:52px}
+.big:hover{border-color:#cdb684}
+.big:focus-visible,.row:focus-visible,.grpHead:focus-visible{outline:2px solid #b0925a99;outline-offset:2px}
+.big .ico{flex:0 0 32px;height:32px;background:#faf4e6;border:1px solid #c9ad74}
+.big .ico svg{width:13px;height:13px;fill:var(--gold2)}
+.big .tx{flex-direction:row;align-items:baseline;flex-wrap:nowrap;gap:2px 8px}
+.big .tl,.big .dt,.big .new{white-space:nowrap}
+.big .new{flex:0 0 auto}
+.big .tl{font-family:var(--serif);font-size:15.5px;font-weight:600;letter-spacing:0;line-height:1.4;color:var(--ink)}
+.big .dt{font-size:12px;font-weight:400;color:var(--mute2);opacity:1}
+.big .new{order:3;align-self:center;font-size:9.5px;font-weight:600;letter-spacing:.12em;color:var(--gold2);background:transparent;border:1px solid #cdb684;border-radius:999px;padding:1px 7px;margin:0}
+.big .eq{height:14px;gap:2.5px}
+.big .eq i{width:2px;background:var(--gold2);height:5px}
+.big.is-playing{background:linear-gradient(180deg,#fdf8ec,#f7efdc);border-color:#c2a76f;box-shadow:0 1px 2px #8a6a3210,0 8px 18px -10px #8a6a3240,inset 3px 0 0 var(--gold)}
+.big.is-playing .ico{background:var(--gold2);border-color:var(--gold2)}
+.big.is-playing .ico svg{fill:#fff}
+@keyframes eq{0%,100%{height:4px}50%{height:14px}}
+.big .fill{height:2px;background:linear-gradient(90deg,#c9ad74,var(--gold2));opacity:1}
+.seekWrap{padding:8px 10px 0}
+.seek{height:22px}
+.seek::-webkit-slider-runnable-track{height:3px}
+.seek::-moz-range-track,.seek::-moz-range-progress{height:3px}
+.seek::-webkit-slider-thumb{width:14px;height:14px;margin-top:-5.5px;border-width:1.5px}
+
+/* 지난 녹음 */
+.older{margin:0 0 48px}
+.grp{background:var(--card);border:1px solid var(--hair);border-radius:12px;box-shadow:0 1px 2px #8a6a320a,0 6px 16px -12px #8a6a3226;margin:0 0 8px}
+.grpHead{padding:12px 16px;font-family:var(--serif);font-size:15px;font-weight:500;letter-spacing:.02em;min-height:46px}
+.grpHead .cnt{font-family:"Noto Sans KR",sans-serif;font-size:11px;font-weight:500;color:var(--gold2);background:transparent;border:1px solid #e0d0ac;padding:1px 8px}
+.grpHead .chev{width:16px;height:16px;stroke-width:1.6}
+.grpHead[aria-expanded="true"]{border-bottom:1px solid #eee4cf}
+.grpList{padding:4px 8px 8px;gap:2px}
+.row{gap:12px;padding:7px 8px}
+.row .ico{flex:0 0 30px;height:30px;border-color:#cdb684}
+.row .ico svg{width:12px;height:12px}
+.row .tx{flex-direction:row;align-items:baseline;flex-wrap:wrap;gap:1px 9px}
+.row .tl{font-size:14.5px;font-weight:500}
+.row .dt{font-size:12px}
+.rowWrap.is-playing{background:#f8f1e0}
+.cav{margin-left:58px}
+.rowWrap .seekWrap{padding-left:58px}
+
+/* 노래 */
+.songs{margin-top:36px}
+.songs h2{font-family:var(--serif);font-size:18px;font-weight:600;letter-spacing:.02em}
+.songs .sub{font-size:12px;margin:0 0 20px}
+.day{padding:16px 16px 10px;background:var(--card);border:1px solid var(--hair);border-radius:12px;box-shadow:0 1px 2px #8a6a320a,0 6px 16px -12px #8a6a3226;margin:0 0 12px}
+.day h3{font-family:var(--serif);font-size:14.5px;font-weight:600;letter-spacing:.04em;margin:0 0 6px;padding-bottom:8px;border-bottom:1px solid #f0e7d3}
+.day h3 span{font-family:"Noto Sans KR",sans-serif;font-size:11.5px;letter-spacing:0}
+a.song{gap:12px;padding:9px 6px}
+.num{flex:0 0 34px;width:34px;height:34px;border-color:#cdb684;font-family:"Cormorant Garamond","Noto Serif KR",serif;font-weight:600;font-size:16px;background:#fdfaf3}
+.role{font-size:10.5px;letter-spacing:.06em}
+.ko-t{font-size:14.5px;font-weight:500}
+.ru-t{font-size:12.5px}
+.song .arr{font-size:18px;font-weight:300}
+
+/* ===== 메인 = 노래, 녹음은 버튼 뒤 별도 화면 ===== */
+.songs{margin-top:0}
+.recEntry{display:flex;justify-content:center;margin:30px 0 0}
+.pastBtn{display:inline-flex;align-items:center;gap:9px;padding:9px 16px 9px 14px;min-height:40px;border-radius:999px;border:1px solid var(--hair);background:linear-gradient(180deg,#ffffff,#fdf9f1);color:var(--gold2);font-family:var(--serif);font-size:13.5px;font-weight:500;letter-spacing:.04em;cursor:pointer;box-shadow:0 1px 2px #8a6a320d,0 6px 16px -12px #8a6a3233;transition:border-color .2s}
+.pastBtn:hover{border-color:#cdb684}
+.pastBtn svg{width:15px;height:15px}
+.pastBtn .arr{width:13px;height:13px;opacity:.8}
+.pastBtn:focus-visible,.backBtn:focus-visible{outline:2px solid #b0925a99;outline-offset:2px}
+.recTop{display:flex;margin:0 0 22px}
+.backBtn{display:inline-flex;align-items:center;gap:4px;padding:7px 14px 7px 9px;min-height:36px;border-radius:999px;border:1px solid var(--hair);background:transparent;color:var(--gold2);font-size:12.5px;font-weight:500;letter-spacing:.02em;cursor:pointer}
+.backBtn:hover{border-color:#cdb684}
+.backBtn svg{width:15px;height:15px}
+#viewRec .older{margin-bottom:8px}
+
+/* ===== 녹음 버튼을 메인 맨 위로 ===== */
+.hero{margin-bottom:22px}
+.recEntry{display:block;margin:0 0 26px}
+.pastBtn{display:flex;width:100%;align-items:center;gap:14px;min-height:58px;padding:10px 18px 10px 14px;border-radius:14px;border:1px solid #c9ad74;background:linear-gradient(180deg,#ffffff,#fbf5e8);color:var(--ink);font-family:var(--serif);font-size:17px;font-weight:600;letter-spacing:.04em;text-align:left;box-shadow:0 1px 2px #8a6a3212,0 10px 22px -14px #8a6a3255,inset 0 0 0 3px #fffdf9,inset 0 0 0 4px #e6d6b3;transition:border-color .2s,box-shadow .2s}
+.pastBtn:hover{border-color:#b0925a}
+.pastBtn:active{transform:scale(.992)}
+.pastBtn svg:not(.arr){flex:0 0 34px;width:34px;height:34px;padding:8px;border-radius:50%;border:1px solid #c9ad74;background:#faf4e6;color:var(--gold2);box-sizing:border-box}
+.pastBtn span{flex:1}
+.pastBtn .arr{width:15px;height:15px;color:var(--gold2);opacity:.85}
+.mainOrn{margin:0 auto 26px}
+#viewMain .songs{margin-top:0}
+.recNote{margin:-8px 0 22px;text-align:center;font-size:12.5px;color:var(--mute2);letter-spacing:.01em}
+
+/* ===== 메인 버튼: 크고 확실한 금갈색 채움 ===== */
+.recEntry{margin:0 0 30px}
+.pastBtn{min-height:88px;gap:16px;padding:14px 20px 14px 16px;border-radius:18px;border:1px solid #6d4d1f;background:linear-gradient(135deg,#b98f45 0%,#9a7432 45%,#6f4f1e 100%);color:#fffaf0;font-size:23px;font-weight:600;letter-spacing:.05em;box-shadow:0 2px 4px #4b341433,0 16px 30px -12px #5a3f1a80,inset 0 1px 0 #ffffff4d,inset 0 0 0 1px #ffffff1f;text-shadow:0 1px 1px #3b2a0f55}
+.pastBtn:hover{border-color:#5e421a}
+.pastBtn svg:not(.arr){flex:0 0 52px;width:52px;height:52px;padding:12px;border:1px solid #ffffff80;background:#ffffff26;color:#fffaf0}
+.pastBtn .pbTx{flex:1;display:flex;flex-direction:column;gap:4px;min-width:0}
+.pastBtn .pbMain{flex:none;line-height:1.25}
+.pastBtn .pbSub{font-family:"Noto Sans KR",sans-serif;font-size:12.5px;font-weight:400;letter-spacing:.03em;color:#f6ecd6;opacity:.92;text-shadow:none}
+.pastBtn .pbSub:empty{display:none}
+.pastBtn .arr{width:18px;height:18px;color:#fffaf0;opacity:.9}
+.mainLatest{margin:0 0 6px}
+.mainLatest .latest{margin:0 0 22px}
+
+/* ===== 노래: 차분한 슬레이트 블루로 구분 ===== */
+.songs{--s-ink:#2f4359;--s-acc:#4a627d;--s-line:#cfd8e3;--s-soft:#eef2f6}
+.songs h2{color:var(--s-ink)}
+.songs .sub{color:#7b8794}
+.day{background:linear-gradient(180deg,#ffffff,#f6f8fb);border-color:var(--s-line);box-shadow:0 1px 2px #2f43590a,0 6px 16px -12px #2f435926}
+.day h3{color:var(--s-ink);border-bottom-color:#e3e9f0}
+.day h3 span{color:#8a95a1}
+a.song:hover{background:var(--s-soft)}
+a.song:active{background:#e4eaf1}
+.num{border-color:#9fb0c3;color:var(--s-acc);background:#f8fafc}
+.role{color:#8a95a1}
+.ru-t{color:var(--s-acc)}
+.song .arr{color:#8fa1b5}
+.note{color:#8a95a1}
 </style></head><body>
-<header>
- <div class="headRow">
-  <button class="homeBtn" type="button" id="backBtn">뒤로</button>
-  <a class="homeBtn" href="jw1.html">홈으로</a>
-  <div class="headLabel">에떠해설</div>
- </div>
-</header>
-<main>
- <p class="note" id="dateNote">날짜는 파일 생성일 기준입니다.</p>
- <div class="yearNav" role="group" aria-label="목록">
-  <button type="button" class="yearBtn" id="year-2026" aria-pressed="true">2026년</button>
-  <button type="button" class="yearBtn" id="nav-previous" aria-pressed="false">이전</button>
- </div>
- <div id="monthNav" class="monthNav" role="group" aria-label="월"></div>
- <div id="dateHead" class="dateHead" hidden>
-  <button type="button" class="monthBack" id="backToMonths">월 목록</button>
-  <p id="monthCrumb" class="monthCrumb"></p>
- </div>
- <div class="ettoList" id="ettoList">
-  <section class="ettoItem" data-year="2026" data-month="12" hidden>
-    <button type="button" class="ettoDate" data-date="2026-12-13" data-time="17:27:02" data-file="etto_29.m4a">둘째 주 일요일</button>
-    <p class="ettoDur">길이 49.58초</p>
-  </section>
-  <section class="ettoItem" data-year="2026" data-month="12" hidden>
-    <button type="button" class="ettoDate" data-date="2026-12-13" data-time="16:45:06" data-file="etto_28.m4a">둘째 주 일요일</button>
-    <p class="ettoDur">길이 28.35초</p>
-  </section>
-  <section class="ettoItem" data-year="2026" data-month="11" hidden>
-    <button type="button" class="ettoDate" data-date="2026-11-22" data-time="16:57:18" data-file="etto_27.m4a">넷째 주 일요일</button>
-    <p class="ettoDur">길이 43.71초</p>
-  </section>
-  <section class="ettoItem" data-year="2026" data-month="11" hidden>
-    <button type="button" class="ettoDate" data-date="2026-11-20" data-time="20:57:16" data-file="etto_26.m4a">셋째 주 금요일</button>
-    <p class="ettoDur">길이 31.70초</p>
-  </section>
-  <section class="ettoItem" data-year="2026" data-month="11" hidden>
-    <button type="button" class="ettoDate" data-date="2026-11-20" data-time="19:48:24" data-file="etto_25.m4a">셋째 주 금요일</button>
-    <p class="ettoDur">길이 26.41초</p>
-  </section>
-  <section class="ettoItem" data-year="2026" data-month="11" hidden>
-    <button type="button" class="ettoDate" data-date="2026-11-13" data-time="20:55:43" data-file="etto_24.m4a">둘째 주 금요일</button>
-    <p class="ettoDur">길이 37.72초</p>
-  </section>
-  <section class="ettoItem" data-year="2026" data-month="11" hidden>
-    <button type="button" class="ettoDate" data-date="2026-11-08" data-time="16:08:53" data-file="etto_11.m4a">둘째 주 일요일</button>
-    <p class="ettoDur">길이 29.76초</p>
-    <p class="ettoCaveat" id="caveat-11">이 표시는 파일 생성 시각입니다. 다시 저장된 파일일 수 있어 원래 해설 시각으로 단정하지 않습니다.</p>
-  </section>
-  <section class="ettoItem" data-year="2026" data-month="11" hidden>
-    <button type="button" class="ettoDate" data-date="2026-11-06" data-time="20:45:34" data-file="etto_02.m4a">첫째 주 금요일</button>
-    <p class="ettoDur">길이 24.9초</p>
-  </section>
-  <section class="ettoItem" data-year="2026" data-month="10" hidden>
-    <button type="button" class="ettoDate" data-date="2026-10-11" data-time="17:23:57" data-file="etto_04.m4a">둘째 주 일요일 ②</button>
-    <p class="ettoDur">길이 39.04초</p>
-  </section>
-  <section class="ettoItem" data-year="2026" data-month="10" hidden>
-    <button type="button" class="ettoDate" data-date="2026-10-11" data-time="17:08:21" data-file="etto_05.m4a">둘째 주 일요일 ①</button>
-    <p class="ettoDur">길이 22.61초</p>
-  </section>
-  <section class="ettoItem" data-year="2026" data-month="10" hidden>
-    <button type="button" class="ettoDate" data-date="2026-10-09" data-time="20:58:37" data-file="etto_22.m4a">둘째 주 금요일 ②</button>
-    <p class="ettoDur">길이 25.94초</p>
-  </section>
-  <section class="ettoItem" data-year="2026" data-month="10" hidden>
-    <button type="button" class="ettoDate" data-date="2026-10-09" data-time="19:55:39" data-file="etto_19.m4a">둘째 주 금요일 ①</button>
-    <p class="ettoDur">길이 30.72초</p>
-  </section>
-  <section class="ettoItem" data-year="2026" data-month="10" hidden>
-    <button type="button" class="ettoDate" data-date="2026-10-04" data-time="16:39:44" data-file="etto_20.m4a">첫째 주 일요일</button>
-    <p class="ettoDur">길이 19.99초</p>
-  </section>
-  <section class="ettoItem" data-year="2026" data-month="9" hidden>
-    <button type="button" class="ettoDate" data-date="2026-09-27" data-time="16:45:49" data-file="etto_14.m4a">넷째 주 일요일</button>
-    <p class="ettoDur">길이 20.16초</p>
-  </section>
-  <section class="ettoItem" data-year="2026" data-month="9" hidden>
-    <button type="button" class="ettoDate" data-date="2026-09-20" data-time="17:03:26" data-file="etto_23.m4a">셋째 주 일요일</button>
-    <p class="ettoDur">길이 18.79초</p>
-  </section>
-  <section class="ettoItem" data-year="2026" data-month="9" hidden>
-    <button type="button" class="ettoDate" data-date="2026-09-13" data-time="16:49:30" data-file="etto_21.m4a">둘째 주 일요일</button>
-    <p class="ettoDur">길이 35.82초</p>
-  </section>
-  <section class="ettoItem" data-year="2026" data-month="9" hidden>
-    <button type="button" class="ettoDate" data-date="2026-09-04" data-time="19:50:42" data-file="etto_10.m4a">첫째 주 금요일</button>
-    <p class="ettoDur">길이 37.1초</p>
-  </section>
-  <section class="ettoItem" data-year="2026" data-month="8" hidden>
-    <button type="button" class="ettoDate" data-date="2026-08-28" data-time="20:47:01" data-file="etto_06.m4a">넷째 주 금요일</button>
-    <p class="ettoDur">길이 36.37초</p>
-  </section>
-  <section class="ettoItem" data-year="2026" data-month="8" hidden>
-    <button type="button" class="ettoDate" data-date="2026-08-23" data-time="17:17:39" data-file="etto_07.m4a">넷째 주 일요일</button>
-    <p class="ettoDur">길이 37.44초</p>
-    <p class="ettoCaveat" id="caveat-07">이 표시는 파일 생성 시각입니다. 컨테이너와 트랙 생성 시각이 약 67초 달라 원래 시각으로 단정하지 않습니다.</p>
-  </section>
-  <section class="ettoItem" data-year="2026" data-month="8" hidden>
-    <button type="button" class="ettoDate" data-date="2026-08-21" data-time="19:54:39" data-file="etto_12.m4a">셋째 주 금요일</button>
-    <p class="ettoDur">길이 35.24초</p>
-  </section>
-  <section class="ettoItem" data-year="2026" data-month="6" hidden>
-    <button type="button" class="ettoDate" data-date="2026-06-07" data-time="17:27:48" data-file="etto_01.m4a">첫째 주 일요일 ②</button>
-    <p class="ettoDur">길이 23.36초</p>
-  </section>
-  <section class="ettoItem" data-year="2026" data-month="6" hidden>
-    <button type="button" class="ettoDate" data-date="2026-06-07" data-time="17:25:11" data-file="etto_15.m4a">첫째 주 일요일 ①</button>
-    <p class="ettoDur">길이 16.19초</p>
-  </section>
-  <section class="ettoItem" data-year="2026" data-month="6" hidden>
-    <button type="button" class="ettoDate" data-date="2026-06-05" data-time="19:50:51" data-file="etto_13.m4a">첫째 주 금요일</button>
-    <p class="ettoDur">길이 38.42초</p>
-  </section>
-  <section class="ettoItem" data-year="2026" data-month="5" hidden>
-    <button type="button" class="ettoDate" data-date="2026-05-31" data-time="17:30:58" data-file="etto_17.m4a">다섯째 주 일요일</button>
-    <p class="ettoDur">길이 40.94초</p>
-  </section>
-  <section class="ettoItem" data-year="2026" data-month="5" hidden>
-    <button type="button" class="ettoDate" data-date="2026-05-29" data-time="20:45:47" data-file="etto_03.m4a">다섯째 주 금요일</button>
-    <p class="ettoDur">길이 35.9초</p>
-  </section>
-  <section class="ettoItem" data-year="2026" data-month="5" hidden>
-    <button type="button" class="ettoDate" data-date="2026-05-10" data-time="17:26:02" data-file="etto_16.m4a">둘째 주 일요일</button>
-    <p class="ettoDur">길이 47.91초</p>
-  </section>
-  <section class="ettoItem" data-year="2026" data-month="5" hidden>
-    <button type="button" class="ettoDate" data-date="2026-05-08" data-time="20:53:31" data-file="etto_18.m4a">둘째 주 금요일</button>
-    <p class="ettoDur">길이 74.67초</p>
-  </section>
-  <section class="ettoItem" data-year="2026" data-month="5" hidden>
-    <button type="button" class="ettoDate" data-date="2026-05-03" data-time="17:25:44" data-file="etto_09.m4a">첫째 주 일요일</button>
-    <p class="ettoDur">길이 60.35초</p>
-  </section>
-  <section class="ettoItem" data-year="2026" data-month="5" hidden>
-    <button type="button" class="ettoDate" data-date="2026-05-01" data-time="20:42:44" data-file="etto_08.m4a">첫째 주 금요일</button>
-    <p class="ettoDur">길이 36.93초</p>
-  </section>
- </div>
- <div class="ettoList" id="previousList" hidden>
-  <section class="ettoItem" id="previousItem">
-    <button type="button" class="ettoDate" id="firstCommentary" data-file="first-commentary.m4a" aria-describedby="firstCommentaryDate">첫해설</button>
-    <p class="ettoDur" id="firstCommentaryDate">2024년 8월 18일 (일) 16:51</p>
-  </section>
- </div>
-</main>
-<section id="player" class="player" aria-label="재생 컨트롤">
- <div class="playerInner">
-  <p id="playerLabel" class="playerLabel">날짜를 누르면 여기서 재생됩니다.</p>
-  <div class="transport">
-   <button type="button" id="playBtn">재생</button>
-   <button type="button" id="pauseBtn">일시정지</button>
-   <button type="button" id="stopBtn">정지</button>
+<div class="page">
+ <header class="hero">
+  <div class="mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 10v4M8 6v12M12 3v18M16 8v8M20 11v2"/></svg></div>
+  <h1>에떠해설</h1>
+ </header>
+
+ <main>
+  <div id="viewMain" class="view">
+  <div class="recEntry">
+   <button type="button" class="pastBtn" id="openRec" aria-controls="viewRec">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M4 10v4M8 6v12M12 3v18M16 8v8M20 11v2"/></svg>
+    <span class="pbTx"><span class="pbMain">에떠해설 녹음 보기</span><span class="pbSub" id="recSub"></span></span>
+    <svg class="arr" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4l6 6-6 6"/></svg>
+   </button>
   </div>
-  <audio id="playerAudio" controls preload="none" playsinline aria-label="선택된 해설 없음"></audio>
- </div>
-</section>
+  <section class="mainLatest" aria-labelledby="hMainLatest">
+   <div class="secHead"><h2 id="hMainLatest">최신 녹음</h2><span>누르면 바로 재생돼요</span></div>
+   <div class="latest" id="latestMain"></div>
+  </section>
+  <div class="orn mainOrn"></div>
+  <section class="songs" id="songs">
+    <h2>이번 주 집회 노래로 러시아어 공부</h2>
+    <p class="sub">12월 14-20일 · 금요일·일요일 집회 노래</p>
+
+    <div class="day">
+      <h3>금요일<span>주중 집회 · 생활과 봉사</span></h3>
+      <a class="song" href="https://jungwan1.github.io/jw2/songs/49.html?v=1214">
+        <div class="num">49</div>
+        <div class="song-body">
+          <div class="role">시작 노래</div>
+          <div class="ko-t">여호와의 마음을 기쁘게 하리</div>
+          <div class="ru-t">Ра́дуй се́рдце Иего́вы</div>
+        </div>
+        <div class="arr">›</div>
+      </a>
+      <a class="song" href="https://jungwan1.github.io/jw2/songs/153.html?v=1214">
+        <div class="num">153</div>
+        <div class="song-body">
+          <div class="role">중간 노래</div>
+          <div class="ko-t">용기를 주소서</div>
+          <div class="ru-t">Дай мне сил быть сме́лым</div>
+        </div>
+        <div class="arr">›</div>
+      </a>
+      <a class="song" href="https://jungwan1.github.io/jw2/songs/133.html?v=1214">
+        <div class="num">133</div>
+        <div class="song-body">
+          <div class="role">마침 노래</div>
+          <div class="ko-t">청소년 때 여호와를 숭배하라</div>
+          <div class="ru-t">Служи́ Иего́ве с ю́ности</div>
+        </div>
+        <div class="arr">›</div>
+      </a>
+    </div>
+
+    <div class="day">
+      <h3>일요일<span>주말 집회 · 파수대 연구</span></h3>
+      <a class="song" href="https://jungwan1.github.io/jw2/songs/143.html?v=1214">
+        <div class="num">143</div>
+        <div class="song-body">
+          <div class="role">파수대 시작 노래</div>
+          <div class="ko-t">계속 깨어서 섬기며 기다리라</div>
+          <div class="ru-t">Жди, пропове́дуй и помни</div>
+        </div>
+        <div class="arr">›</div>
+      </a>
+      <a class="song" href="https://jungwan1.github.io/jw2/songs/154.html?v=1214">
+        <div class="num">154</div>
+        <div class="song-body">
+          <div class="role">파수대 마침 노래</div>
+          <div class="ko-t">결코 없어지지 않는 사랑</div>
+          <div class="ru-t">Непреходя́щая любо́вь</div>
+        </div>
+        <div class="arr">›</div>
+      </a>
+      <p class="note">공개 강연 시작·마침 노래는 회중마다 다르고, 생활과 봉사 집회 계획표에도 나오지 않아 여기에 넣지 않았어요.</p>
+    </div>
+  </section>
+  </div>
+
+  <div id="viewRec" class="view" hidden>
+   <div class="recTop">
+    <button type="button" class="backBtn" id="backMain">
+     <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 4l-6 6 6 6"/></svg><span>돌아가기</span>
+    </button>
+   </div>
+  <p class="recNote">녹음을 누르면 바로 재생돼요 · 날짜는 파일 생성일 기준입니다</p>
+  <section aria-labelledby="hLatest">
+   <div class="secHead"><h2 id="hLatest">최신 녹음</h2></div>
+   <div class="latest" id="latest"></div>
+  </section>
+
+  <section aria-labelledby="hOlder">
+   <div class="secHead"><h2 id="hOlder">지난 녹음</h2><span>월을 눌러 펼치기</span></div>
+   <div class="older" id="older"></div>
+  </section>
+
+  </div>
+ </main>
+</div>
 <script>
 (function(){
-  var list=document.getElementById('ettoList');
-  var previousList=document.getElementById('previousList');
-  var audio=document.getElementById('playerAudio');
-  var label=document.getElementById('playerLabel');
-  var monthNav=document.getElementById('monthNav');
-  var dateHead=document.getElementById('dateHead');
-  var crumb=document.getElementById('monthCrumb');
-  var dateNote=document.getElementById('dateNote');
-  var view='2026';
-  var month='';
-  var gestureOnPlayer=false;
-  function items(){ return Array.prototype.slice.call(list.querySelectorAll('.ettoItem')); }
-  function monthsFor(y){
-    var seen={};
-    items().forEach(function(el){ if(el.getAttribute('data-year')===y) seen[el.getAttribute('data-month')]=true; });
-    return Object.keys(seen).sort(function(a,b){ return Number(b)-Number(a); });
-  }
-  function clearPlayback(){
-    audio.pause();
-    audio.removeAttribute('src');
-    while(audio.firstChild) audio.removeChild(audio.firstChild);
-    try{ audio.load(); }catch(e){}
-    delete audio.dataset.file;
-    audio.setAttribute('aria-label','선택된 해설 없음');
-    label.textContent='날짜를 누르면 여기서 재생됩니다.';
-    document.querySelectorAll('.ettoDate.is-current').forEach(function(b){ b.classList.remove('is-current'); });
-  }
+  var DATA=[{"d": "2026-12-13", "t": "17:27:02", "f": "etto_29.m4a"}, {"d": "2026-12-13", "t": "16:45:06", "f": "etto_28.m4a"}, {"d": "2026-11-22", "t": "16:57:18", "f": "etto_27.m4a"}, {"d": "2026-11-20", "t": "20:57:16", "f": "etto_26.m4a"}, {"d": "2026-11-20", "t": "19:48:24", "f": "etto_25.m4a"}, {"d": "2026-11-13", "t": "20:55:43", "f": "etto_24.m4a"}, {"d": "2026-11-08", "t": "16:08:53", "f": "etto_11.m4a", "cav": "이 표시는 파일 생성 시각입니다. 다시 저장된 파일일 수 있어 원래 해설 시각으로 단정하지 않습니다."}, {"d": "2026-11-06", "t": "20:45:34", "f": "etto_02.m4a"}, {"d": "2026-10-11", "t": "17:23:57", "f": "etto_04.m4a"}, {"d": "2026-10-11", "t": "17:08:21", "f": "etto_05.m4a"}, {"d": "2026-10-09", "t": "20:58:37", "f": "etto_22.m4a"}, {"d": "2026-10-09", "t": "19:55:39", "f": "etto_19.m4a"}, {"d": "2026-10-04", "t": "16:39:44", "f": "etto_20.m4a"}, {"d": "2026-09-27", "t": "16:45:49", "f": "etto_14.m4a"}, {"d": "2026-09-20", "t": "17:03:26", "f": "etto_23.m4a"}, {"d": "2026-09-13", "t": "16:49:30", "f": "etto_21.m4a"}, {"d": "2026-09-04", "t": "19:50:42", "f": "etto_10.m4a"}, {"d": "2026-08-28", "t": "20:47:01", "f": "etto_06.m4a"}, {"d": "2026-08-23", "t": "17:17:39", "f": "etto_07.m4a", "cav": "이 표시는 파일 생성 시각입니다. 컨테이너와 트랙 생성 시각이 약 67초 달라 원래 시각으로 단정하지 않습니다."}, {"d": "2026-08-21", "t": "19:54:39", "f": "etto_12.m4a"}, {"d": "2026-06-07", "t": "17:27:48", "f": "etto_01.m4a"}, {"d": "2026-06-07", "t": "17:25:11", "f": "etto_15.m4a"}, {"d": "2026-06-05", "t": "19:50:51", "f": "etto_13.m4a"}, {"d": "2026-05-31", "t": "17:30:58", "f": "etto_17.m4a"}, {"d": "2026-05-29", "t": "20:45:47", "f": "etto_03.m4a"}, {"d": "2026-05-10", "t": "17:26:02", "f": "etto_16.m4a"}, {"d": "2026-05-08", "t": "20:53:31", "f": "etto_18.m4a"}, {"d": "2026-05-03", "t": "17:25:44", "f": "etto_09.m4a"}, {"d": "2026-05-01", "t": "20:42:44", "f": "etto_08.m4a"}, {"label": "첫해설", "dateText": "2024년 8월 18일 (일) 16:51", "f": "first-commentary.m4a"}];
   var ORDS=['첫째','둘째','셋째','넷째','다섯째'];
   var WDS=['일요일','월요일','화요일','수요일','목요일','금요일','토요일'];
   var MARKS='①②③④⑤⑥⑦⑧⑨⑩';
-  function weekLabel(dateStr){
-    var p=dateStr.split('-');
-    var day=Number(p[2]);
-    var utc=new Date(Date.UTC(Number(p[0]), Number(p[1])-1, day));
-    return ORDS[Math.floor((day-1)/7)]+' 주 '+WDS[utc.getUTCDay()];
-  }
-  function applyLabels(){
-    var buttons=list.querySelectorAll('.ettoDate');
-    var byDate={};
-    Array.prototype.forEach.call(buttons, function(b){
-      var d=b.getAttribute('data-date');
-      if(!d) return;
-      (byDate[d]=byDate[d]||[]).push(b);
+  var ICON_PLAY='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>';
+  var ICON_PAUSE='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="4.5" width="4.4" height="15" rx="1.3"/><rect x="13.6" y="4.5" width="4.4" height="15" rx="1.3"/></svg>';
+  var CHEV='<svg class="chev" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4l6 6-6 6"/></svg>';
+
+  /* 날짜 → 라벨 (첫째 주 일요일, 같은 날 여러 개면 ①②) */
+  function parts(d){var p=d.split('-');return {y:+p[0],m:+p[1],d:+p[2]};}
+  function weekLabel(d){var p=parts(d);var u=new Date(Date.UTC(p.y,p.m-1,p.d));return ORDS[Math.floor((p.d-1)/7)]+' 주 '+WDS[u.getUTCDay()];}
+  function dateText(d){var p=parts(d);var u=new Date(Date.UTC(p.y,p.m-1,p.d));return p.m+'월 '+p.d+'일 ('+WDS[u.getUTCDay()].charAt(0)+')';}
+  var byDate={};
+  DATA.forEach(function(e){ if(e.d){(byDate[e.d]=byDate[e.d]||[]).push(e);} });
+  Object.keys(byDate).forEach(function(d){
+    var g=byDate[d].slice().sort(function(a,b){return a.t.localeCompare(b.t);});
+    g.forEach(function(e,i){
+      e.title=weekLabel(d);
+      if(g.length>1 && d!=='2026-11-20') e.title+=' '+MARKS.charAt(i);
+      e.sub=dateText(d);
     });
-    Object.keys(byDate).forEach(function(d){
-      var group=byDate[d].slice().sort(function(a,b){
-        return a.getAttribute('data-time').localeCompare(b.getAttribute('data-time'));
-      });
-      var base=weekLabel(d);
-      group.forEach(function(b,i){
-        b.textContent=(group.length>1 && d!=='2026-11-20') ? base+' '+MARKS.charAt(i) : base;
+  });
+  DATA.forEach(function(e){ if(!e.d){e.title=e.label;e.sub=e.dateText;} });
+  var dated=DATA.filter(function(e){return e.d;}).sort(function(a,b){return (b.d+' '+b.t).localeCompare(a.d+' '+a.t);});
+  var undated=DATA.filter(function(e){return !e.d;});
+  var LATEST=dated.slice(0,3), REST=dated.slice(3);
+
+  var audio=new Audio(); audio.preload='none';
+  var cur=null, dragging=false;
+  var els={}; /* file -> [{btn,wrap,seek,fill,ico}, ...] (같은 녹음이 여러 화면에 있을 수 있음) */
+  function addEl(f,x){ (els[f]=els[f]||[]).push(x); }
+
+  function setIcon(el,playing){ el.ico.innerHTML=playing?ICON_PAUSE:ICON_PLAY; }
+  function updateUI(){
+    Object.keys(els).forEach(function(f){
+      var on=(cur===f), playing=on&&!audio.paused&&!audio.ended;
+      els[f].forEach(function(x){
+        x.btn.classList.toggle('is-playing',playing);
+        x.btn.setAttribute('aria-pressed',playing?'true':'false');
+        if(x.wrap) x.wrap.classList.toggle('is-playing',on);
+        setIcon(x,playing);
+        if(x.seekWrap) x.seekWrap.hidden=!on;
+        if(!on){ if(x.fill) x.fill.style.width='0'; if(x.seek){x.seek.value=0;x.seek.style.setProperty('--p','0%');} }
       });
     });
   }
-  function render(){
-    applyLabels();
-    var onYear=view==='2026';
-    document.getElementById('year-2026').setAttribute('aria-pressed', onYear?'true':'false');
-    document.getElementById('nav-previous').setAttribute('aria-pressed', onYear?'false':'true');
-    dateNote.hidden=!onYear;
-    previousList.hidden=onYear;
-    if(!onYear){
-      monthNav.hidden=true;
-      dateHead.hidden=true;
-      items().forEach(function(el){ el.setAttribute('hidden',''); });
+  function progress(){
+    if(!cur||!els[cur]) return;
+    var dur=audio.duration, p=(isFinite(dur)&&dur>0)?audio.currentTime/dur:0;
+    els[cur].forEach(function(x){
+      if(x.fill) x.fill.style.width=(p*100)+'%';
+      if(x.seek && !dragging){ x.seek.value=Math.round(p*1000); x.seek.style.setProperty('--p',(p*100)+'%'); }
+    });
+  }
+  function toggle(file){
+    if(cur===file){
+      if(audio.paused||audio.ended){ if(audio.ended){try{audio.currentTime=0;}catch(e){}} var q=audio.play(); if(q&&q.catch) q.catch(function(){}); }
+      else audio.pause();
       return;
     }
-    var months=monthsFor('2026');
-    monthNav.hidden=!!month;
-    dateHead.hidden=!month;
-    if(!month){
-      monthNav.innerHTML=months.map(function(m){
-        return '<button type="button" class="monthBtn" data-month="'+m+'">'+Number(m)+'월</button>';
-      }).join('');
-    }
-    if(month) crumb.textContent='2026년 '+Number(month)+'월';
-    items().forEach(function(el){
-      var show=month && el.getAttribute('data-month')===month;
-      if(show) el.removeAttribute('hidden');
-      else el.setAttribute('hidden','');
-    });
-  }
-  function selectView(next){
-    clearPlayback();
-    view=next;
-    month='';
-    render();
-  }
-  function selectMonth(next){
-    clearPlayback();
-    month=next;
-    render();
-  }
-  document.getElementById('year-2026').addEventListener('click', function(e){ e.preventDefault(); selectView('2026'); });
-  document.getElementById('nav-previous').addEventListener('click', function(e){ e.preventDefault(); selectView('previous'); });
-  monthNav.addEventListener('click', function(e){
-    var btn=e.target.closest('button[data-month]');
-    if(!btn) return;
-    e.preventDefault();
-    e.stopPropagation();
-    selectMonth(btn.getAttribute('data-month'));
-  });
-  document.getElementById('backToMonths').addEventListener('click', function(e){
-    e.preventDefault();
-    clearPlayback();
-    view='2026';
-    month='';
-    render();
-  });
-  function arm(file, text){
-    document.querySelectorAll('.ettoDate').forEach(function(b){ b.classList.toggle('is-current', b.getAttribute('data-file')===file); });
-    if(audio.dataset.file!==file){
-      audio.pause();
-      while(audio.firstChild) audio.removeChild(audio.firstChild);
-      var source=document.createElement('source');
-      source.src='audio/etto/'+file;
-      source.type='audio/mp4';
-      audio.appendChild(source);
-      audio.dataset.file=file;
-      audio.setAttribute('aria-label', text);
-      audio.load();
-    }
-    label.textContent=text;
-  }
-  function onDateClick(e){
-    if(gestureOnPlayer){ gestureOnPlayer=false; e.preventDefault(); e.stopPropagation(); return; }
-    var btn=e.target.closest('button.ettoDate');
-    if(!btn) return;
-    var item=btn.closest('.ettoItem');
-    if(!item || item.hasAttribute('hidden')) return;
-    if(item.parentElement && item.parentElement.hasAttribute && item.parentElement.hasAttribute('hidden')) return;
-    e.preventDefault();
-    arm(btn.getAttribute('data-file'), btn.textContent.trim());
-    var p=audio.play();
-    if(p && p.catch) p.catch(function(){});
-  }
-  list.addEventListener('click', onDateClick);
-  previousList.addEventListener('click', onDateClick);
-  function transport(fn){
-    return function(e){ e.preventDefault(); e.stopPropagation(); fn(); };
-  }
-  document.getElementById('playBtn').addEventListener('click', transport(function(){
-    if(!audio.dataset.file) return;
-    var p=audio.play();
-    if(p && p.catch) p.catch(function(){});
-  }));
-  document.getElementById('pauseBtn').addEventListener('click', transport(function(){ audio.pause(); }));
-  document.getElementById('stopBtn').addEventListener('click', transport(function(){
     audio.pause();
-    if(audio.dataset.file){ try{ audio.currentTime=0; }catch(e){} }
-  }));
-  var player=document.getElementById('player');
-  player.addEventListener('pointerdown', function(){ gestureOnPlayer=true; }, true);
-  player.addEventListener('click', function(e){ e.stopPropagation(); });
-  document.addEventListener('pointerdown', function(e){
-    if(!player.contains(e.target)) gestureOnPlayer=false;
-  }, true);
-  window.addEventListener('pagehide', function(){ audio.pause(); });
-  document.getElementById('backBtn').addEventListener('click', function(){
-    var ref=document.referrer||'';
-    if(ref && history.length>1) history.back();
-    else location.href='jw1.html';
+    cur=file;
+    audio.src='audio/etto/'+file;
+    audio.load();
+    updateUI(); progress();
+    var p=audio.play(); if(p&&p.catch) p.catch(function(){});
+  }
+  ['play','pause','ended','emptied'].forEach(function(ev){audio.addEventListener(ev,updateUI);});
+  audio.addEventListener('ended',function(){ try{audio.currentTime=0;}catch(e){} progress(); updateUI(); });
+  audio.addEventListener('timeupdate',progress);
+  audio.addEventListener('loadedmetadata',progress);
+  audio.addEventListener('error',function(){ updateUI(); });
+  window.addEventListener('pagehide',function(){audio.pause();});
+
+  function makeSeek(file){
+    var w=document.createElement('div'); w.className='seekWrap'; w.hidden=true;
+    var s=document.createElement('input'); s.type='range'; s.className='seek'; s.min=0; s.max=1000; s.step=1; s.value=0;
+    s.setAttribute('aria-label','재생 위치');
+    s.addEventListener('pointerdown',function(){dragging=true;});
+    s.addEventListener('input',function(){
+      var v=s.value/1000; s.style.setProperty('--p',(v*100)+'%');
+      if(cur===file && isFinite(audio.duration)){ try{audio.currentTime=v*audio.duration;}catch(e){} }
+    });
+    var end=function(){dragging=false;};
+    s.addEventListener('pointerup',end); s.addEventListener('change',end); s.addEventListener('pointercancel',end);
+    w.appendChild(s); return {wrap:w,seek:s};
+  }
+
+  /* 최신 3개: 큰 버튼 */
+  var latestBox=document.getElementById('latest');
+  LATEST.forEach(function(e,i){
+    var item=document.createElement('div'); item.className='latestItem';
+    var b=document.createElement('button'); b.type='button'; b.className='big'; b.setAttribute('aria-pressed','false');
+    b.setAttribute('aria-label',e.title+' '+e.sub+' 재생·일시정지');
+    b.innerHTML='<span class="ico"></span><span class="tx">'+(i===0?'<span class="new">최신</span>':'')+'<span class="tl"></span><span class="dt"></span></span><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span><span class="fill"></span>';
+    b.querySelector('.tl').textContent=e.title; b.querySelector('.dt').textContent=e.sub;
+    var sk=makeSeek(e.f);
+    item.appendChild(b); item.appendChild(sk.wrap);
+    latestBox.appendChild(item);
+    addEl(e.f,{btn:b,ico:b.querySelector('.ico'),fill:b.querySelector('.fill'),seek:sk.seek,seekWrap:sk.wrap});
+    b.addEventListener('click',function(){toggle(e.f);});
   });
-  render();
+
+  /* 지난 녹음: 월별 아코디언 */
+  var groups=[], gmap={};
+  REST.forEach(function(e){
+    var p=parts(e.d), k=p.y+'-'+p.m;
+    if(!gmap[k]){gmap[k]={name:p.y+'년 '+p.m+'월',items:[]};groups.push(gmap[k]);}
+    gmap[k].items.push(e);
+  });
+  if(undated.length) groups.push({name:'이전 해설',items:undated});
+  var older=document.getElementById('older');
+  groups.forEach(function(g,gi){
+    var sec=document.createElement('section'); sec.className='grp';
+    var hid='grpBody'+gi;
+    var h=document.createElement('button'); h.type='button'; h.className='grpHead'; h.setAttribute('aria-expanded','false'); h.setAttribute('aria-controls',hid);
+    h.innerHTML='<span class="nm"></span><span class="cnt"></span>'+CHEV;
+    h.querySelector('.nm').textContent=g.name; h.querySelector('.cnt').textContent=g.items.length+'개';
+    var body=document.createElement('div'); body.className='grpBody'; body.id=hid;
+    var inner=document.createElement('div'); var list=document.createElement('div'); list.className='grpList';
+    g.items.forEach(function(e){
+      var wrap=document.createElement('div'); wrap.className='rowWrap';
+      var b=document.createElement('button'); b.type='button'; b.className='row'; b.setAttribute('aria-pressed','false');
+      b.setAttribute('aria-label',e.title+' '+e.sub+' 재생·일시정지');
+      b.innerHTML='<span class="ico"></span><span class="tx"><span class="tl"></span><span class="dt"></span></span>';
+      b.querySelector('.tl').textContent=e.title; b.querySelector('.dt').textContent=e.sub;
+      wrap.appendChild(b);
+      var sk=makeSeek(e.f); sk.wrap.className='seekWrap'; wrap.appendChild(sk.wrap);
+      if(e.cav){var c=document.createElement('p'); c.className='cav'; c.textContent=e.cav; wrap.appendChild(c);}
+      list.appendChild(wrap);
+      addEl(e.f,{btn:b,wrap:wrap,ico:b.querySelector('.ico'),seek:sk.seek,seekWrap:sk.wrap});
+      b.addEventListener('click',function(){toggle(e.f);});
+    });
+    inner.appendChild(list); body.appendChild(inner);
+    h.addEventListener('click',function(){
+      var open=h.getAttribute('aria-expanded')!=='true';
+      h.setAttribute('aria-expanded',open?'true':'false');
+      body.classList.toggle('open',open);
+    });
+    sec.appendChild(h); sec.appendChild(body); older.appendChild(sec);
+  });
+  /* 메인: 최신 3개 (녹음 화면과 같은 모양·같은 파일) */
+  var latestMain=document.getElementById('latestMain');
+  LATEST.forEach(function(e,i){
+    var item=document.createElement('div'); item.className='latestItem';
+    var b=document.createElement('button'); b.type='button'; b.className='big'; b.setAttribute('aria-pressed','false');
+    b.setAttribute('aria-label',e.title+' '+e.sub+' 재생·일시정지');
+    b.innerHTML='<span class="ico"></span><span class="tx">'+(i===0?'<span class="new">최신</span>':'')+'<span class="tl"></span><span class="dt"></span></span><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span><span class="fill"></span>';
+    b.querySelector('.tl').textContent=e.title; b.querySelector('.dt').textContent=e.sub;
+    var sk=makeSeek(e.f);
+    item.appendChild(b); item.appendChild(sk.wrap);
+    latestMain.appendChild(item);
+    addEl(e.f,{btn:b,ico:b.querySelector('.ico'),fill:b.querySelector('.fill'),seek:sk.seek,seekWrap:sk.wrap});
+    b.addEventListener('click',function(){toggle(e.f);});
+  });
+  if(LATEST[0]){ var rs=document.getElementById('recSub'); if(rs) rs.textContent='최신 · '+LATEST[0].sub; }
+  Object.keys(els).forEach(function(f){ els[f].forEach(function(x){ setIcon(x,false); }); });
+  updateUI();
+  window.__etto={audio:audio,els:els,latest:LATEST.map(function(e){return e.f;}),groups:groups.map(function(g){return g.name+':'+g.items.length;})};
+
+  /* 녹음 화면 전환 */
+  (function(){
+    var vm=document.getElementById('viewMain'), vr=document.getElementById('viewRec');
+    var ob=document.getElementById('openRec'), bb=document.getElementById('backMain');
+    function show(rec,push){
+      try{audio.pause();}catch(e){}
+      vm.hidden=rec; vr.hidden=!rec;
+      if(push){ try{history.pushState({ettoRec:rec},'',rec?'#recordings':location.pathname+location.search);}catch(e){} }
+      window.scrollTo(0,0);
+      (rec?bb:ob).focus({preventScroll:true});
+    }
+    ob.addEventListener('click',function(){show(true,true);});
+    bb.addEventListener('click',function(){ if(history.state&&history.state.ettoRec){history.back();} else {show(false,false);} });
+    window.addEventListener('popstate',function(ev){ show(!!(ev.state&&ev.state.ettoRec),false); });
+  })();
 })();
 </script>
 </body></html>
