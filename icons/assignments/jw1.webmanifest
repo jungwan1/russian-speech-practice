@@ -1,0 +1,17 @@
+{
+  "name": "글렙의 과제",
+  "short_name": "글렙의 과제",
+  "id": "/russian-speech-practice/jw1.html",
+  "start_url": "/russian-speech-practice/jw1.html",
+  "scope": "/russian-speech-practice/",
+  "display": "standalone",
+  "lang": "ko",
+  "background_color": "#f4f6fc",
+  "theme_color": "#f4f6fc",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-192-maskable.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "icon-512-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
