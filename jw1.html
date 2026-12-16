@@ -922,6 +922,34 @@ body.readingBarPad main{padding-bottom:calc(104px + env(safe-area-inset-bottom,0
  sk.addEventListener('change',function(){seeking=false;seekFromSlider();paint();});
  bar.querySelectorAll('.rbSpeed button').forEach(function(b){b.addEventListener('click',function(){rate=+b.dataset.spd;applyRate(au());paint();});});
  document.getElementById('rbClose').addEventListener('click',function(){open=false;var r=R();if(r.close)r.close();setVisible(false);paint();});
+ /* 스페이스바: 성경 낭독 화면에서만 잠시 멈춤/재생 전환 (재생바의 재생 버튼과 같게) */
+ function isTyping(el){if(!el||el===document.body)return false;var t=(el.tagName||'').toLowerCase();
+  return t==='input'||t==='textarea'||t==='select'||el.isContentEditable;}
+ function isSpace(e){return e.code==='Space'||e.key===' '||e.key==='Spacebar';}
+ function spaceActive(){return onReadingView()||bar.classList.contains('show');}
+ document.addEventListener('keydown',function(e){
+  if(!isSpace(e))return;
+  if(e.ctrlKey||e.metaKey||e.altKey||e.shiftKey)return;
+  if(isTyping(e.target)||isTyping(document.activeElement))return;
+  if(!spaceActive())return;
+  e.preventDefault();
+  if(e.repeat)return;
+  var a=au();
+  if(!open){
+   if(a&&!a.paused){ /* 문장 하나만 재생 중: 멈춤만 (재생바는 열지 않음) */ a.pause();return; }
+   open=true; /* 아직 시작 안 했으면 '낭독 듣기'처럼 전체 낭독 시작 + 재생바 열기 */
+  }
+  var r=R();if(r.toggle)r.toggle();
+  setVisible(open&&onReadingView());paint();loop();
+ },true);
+ document.addEventListener('keyup',function(e){
+  if(!isSpace(e))return;
+  if(e.ctrlKey||e.metaKey||e.altKey||e.shiftKey)return;
+  if(isTyping(e.target)||isTyping(document.activeElement))return;
+  if(!spaceActive())return;
+  var el=document.activeElement;
+  if(el&&(el.tagName==='BUTTON'||el.tagName==='A'||(el.getAttribute&&el.getAttribute('role')==='button')))e.preventDefault();
+ },true);
  var oS=window.showView;
  if(oS)window.showView=function(){var r=oS.apply(this,arguments);if(!onReadingView()&&open){open=false;setVisible(false);}return r;};
  ['play','pause','ended','timeupdate','loadedmetadata','ratechange'].forEach(function(ev){document.addEventListener(ev,function(e){if(open&&e.target===au()){applyRate(e.target);paint();if(ev==='play')loop();}},true);});
