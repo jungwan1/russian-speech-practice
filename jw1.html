@@ -716,16 +716,17 @@ button.readAudioBtn.playing{background:var(--card);color:var(--accent);border-co
  const SRC='audio/reading/eze9_1-11.mp3';
  const SEGS=[[0.2, 7.36], [8.02, 12.78], [14.94, 23.28], [24.12, 28.76], [29.46, 32.92], [34.32, 49.08], [50.92, 64.86], [66.76, 73.4], [73.96, 77.88], [78.5, 83.58], [83.8, 87.42], [87.94, 90.32], [91.8, 95.18], [96.16, 102.16], [102.62, 103.42], [104.84, 108.2], [109.38, 113.24], [114.28, 118.96], [119.26, 125.3], [126.38, 132.78], [133.42, 139.32], [140.16, 145.58], [146.72, 150.76], [151.36, 153.62], [154.88, 165.55]];
  let au=null, mode=null, segEnd=0, segEl=null, raf=0;
+ const PB={sync:function(m,a){const b=window.__readingPlayerBar;if(b)b.sync(m,a);},opened:function(){const b=window.__readingPlayerBar;if(b)b.opened();},apply:function(a){const b=window.__readingPlayerBar;if(b)b.apply(a);}};
  function audio(){if(!au){au=new Audio();au.preload='auto';au.src=SRC;
    au.addEventListener('ended',()=>{mode=null;clearSeg();updateBtn();});
    au.addEventListener('pause',()=>{if(!au.ended)updateBtn();});
-   au.addEventListener('play',updateBtn);}
+   au.addEventListener('play',updateBtn);PB.apply(au);}
   return au;}
  function clearSeg(){if(segEl){segEl.classList.remove('playing');segEl=null;}segEnd=0;cancelAnimationFrame(raf);}
  function stopAll(){if(au&&!au.paused)au.pause();mode=null;clearSeg();updateBtn();}
- function updateBtn(){const b=document.getElementById('readAudioBtn');if(!b)return;const on=!!(au&&!au.paused&&mode==='full');b.textContent=on?'⏸ 일시정지':'▶ 낭독 듣기';b.classList.toggle('playing',on);b.setAttribute('aria-pressed',on?'true':'false');}
+ function updateBtn(){try{PB.sync(mode,au);}catch(e){}const b=document.getElementById('readAudioBtn');if(!b)return;const on=!!(au&&!au.paused&&mode==='full');b.textContent=on?'⏸ 일시정지':'▶ 낭독 듣기';b.classList.toggle('playing',on);b.setAttribute('aria-pressed',on?'true':'false');}
  function watch(){cancelAnimationFrame(raf);const tick=()=>{if(!au||mode!=='seg')return;if(au.currentTime>=segEnd){au.pause();mode=null;clearSeg();return;}raf=requestAnimationFrame(tick);};raf=requestAnimationFrame(tick);}
- window.toggleReadingAudio=function(){const a=audio();
+ window.toggleReadingAudio=function(){const a=audio();PB.opened();
   if(mode==='full'&&!a.paused){a.pause();updateBtn();return;}
   const fromSeg=mode==='seg';
   stopSpeakQuiet();
@@ -757,7 +758,27 @@ button.readAudioBtn.playing{background:var(--card);color:var(--accent);border-co
     row.after(w);audio();}
    updateBtn();}
   return r;};
- window.__readingAudio={audio:()=>au,mode:()=>mode,segs:SEGS};
+ window.__readingAudio={audio:()=>au,mode:()=>mode,segs:SEGS,
+  /* 하단 재생바용 */
+  state:()=>({mode:mode,au:au}),
+  toggle:function(){const a=audio();PB.apply(a);
+   if(!a.paused){a.pause();updateBtn();return;}
+   if(mode==='seg'){clearSeg();}
+   if(a.ended||(a.duration&&a.currentTime>=a.duration-0.05)){try{a.currentTime=0;}catch(e){}}
+   stopSpeakQuietKeep();
+   mode='full';const p=a.play();if(p&&p.catch)p.catch(()=>{updateBtn();});updateBtn();},
+  seekBy:function(d){const a=audio();const dur=isFinite(a.duration)?a.duration:1e9;let t=a.currentTime+d;t=Math.max(0,Math.min(dur,t));
+   if(mode==='seg'){clearSeg();mode=a.paused?null:'full';}
+   try{a.currentTime=t;}catch(e){}updateBtn();},
+  seekTo:function(t){const a=audio();if(mode==='seg'){clearSeg();mode=a.paused?null:'full';}try{a.currentTime=t;}catch(e){}updateBtn();},
+  stop:function(){const a=audio();if(!a.paused)a.pause();clearSeg();mode=null;try{a.currentTime=0;}catch(e){}updateBtn();},
+  restart:function(){const a=audio();PB.apply(a);if(!a.paused)a.pause();clearSeg();stopSpeakQuietKeep();
+   const go=()=>{try{a.currentTime=0;}catch(e){}mode='full';const p=a.play();if(p&&p.catch)p.catch(()=>{updateBtn();});updateBtn();};
+   if(a.readyState>=1)go();else{a.addEventListener('loadedmetadata',go,{once:true});}},
+  close:function(){if(au){au.pause();try{au.currentTime=0;}catch(e){}}mode=null;clearSeg();updateBtn();},
+  applyRate:function(){if(au)PB.apply(au);}
+ };
+ function stopSpeakQuietKeep(){ /* 다른 TTS만 멈추고 낭독 음성은 그대로 */  if('speechSynthesis' in window)speechSynthesis.cancel(); }
 })();
 </script>
 <script>
@@ -774,6 +795,136 @@ button.readAudioBtn.playing{background:var(--card);color:var(--accent);border-co
  }
  var o=window.showView;
  window.showView=function(){var r=o.apply(this,arguments); try{decorate();}catch(e){} return r;};
+})();
+</script>
+<style id="readingPlayerBarCss">
+/* 성경 낭독 화면: 하단 고정 재생바 (낭독 듣기) */
+#readingBar{position:fixed;left:0;right:0;bottom:0;z-index:900;display:none;background:rgba(255,255,255,.96);-webkit-backdrop-filter:saturate(1.4) blur(14px);backdrop-filter:saturate(1.4) blur(14px);border-top:1px solid var(--line,#dfe4f1);box-shadow:0 -8px 24px -14px rgba(20,33,61,.28);padding:7px 12px calc(7px + env(safe-area-inset-bottom,0px));font-family:system-ui,-apple-system,'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic',sans-serif;color:var(--ink,#1b2440)}
+#readingBar.show{display:block}
+#readingBar .rbIn{max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:4px}
+#readingBar .rbRow{display:flex;align-items:center;gap:6px;min-width:0}
+#readingBar .rbProg{display:flex;align-items:center;gap:9px}
+#readingBar button{font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+#readingBar .rbPlay{flex:0 0 34px;width:34px;height:34px;border-radius:50%;border:1px solid var(--navy,#2b49c9);background:var(--navy,#3358e0);color:#fff;display:flex;align-items:center;justify-content:center;padding:0;box-shadow:none}
+#readingBar .rbPlay svg{width:15px;height:15px;fill:currentColor}
+#readingBar .rbPlay .iPause{display:none}
+#readingBar.playing .rbPlay .iPlay{display:none}
+#readingBar.playing .rbPlay .iPause{display:block}
+#readingBar .rbSkip{height:30px;padding:0 9px;border-radius:999px;border:1px solid var(--line2,#d9e1f7);background:transparent;color:var(--navy2,#2646c0);font-size:12px;font-weight:500;letter-spacing:-.01em;display:inline-flex;align-items:center;gap:3px;white-space:nowrap}
+#readingBar .rbSkip svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+#readingBar #rbStop svg{fill:currentColor;stroke:none;width:11px;height:11px}
+#readingBar #rbStart svg{fill:currentColor;stroke:none}
+#readingBar .rbSkip:active,#readingBar .rbSpeed button:active{background:var(--playBg,#e9eeff)}
+#readingBar .rbSkips{display:contents}
+#readingBar .rbSpacer{flex:1 1 auto}
+#readingBar .rbSpeed{display:inline-flex;border:1px solid var(--line2,#d9e1f7);border-radius:999px;overflow:hidden;flex:0 0 auto}
+#readingBar .rbSpeed button{height:28px;padding:0 8px;border:0;background:transparent;color:var(--muted,#5b6785);font-size:11.5px;font-weight:500;white-space:nowrap}
+#readingBar .rbSpeed button+button{border-left:1px solid var(--line,#e3e7ef)}
+#readingBar .rbSpeed button[aria-pressed="true"]{background:var(--navy,#3358e0);color:#fff}
+#readingBar .rbClose{flex:0 0 30px;width:30px;height:30px;border-radius:50%;border:0;background:transparent;color:var(--muted,#6a7488);font-size:19px;line-height:1;padding:0;display:flex;align-items:center;justify-content:center}
+#readingBar .rbTime{flex:0 0 auto;font:500 11.5px/1 'PT Serif',Georgia,serif;font-variant-numeric:tabular-nums;color:var(--muted,#5b6785);min-width:32px;text-align:center}
+#readingBar input[type=range]{-webkit-appearance:none;appearance:none;flex:1 1 auto;min-width:0;height:18px;margin:0;background:transparent;cursor:pointer}
+#readingBar input[type=range]::-webkit-slider-runnable-track{height:3px;border-radius:3px;background:linear-gradient(to right,var(--navy,#3358e0) 0 var(--p,0%),var(--line2,#d9e1f7) var(--p,0%) 100%)}
+#readingBar input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:13px;height:13px;margin-top:-5px;border-radius:50%;background:#fff;border:1.5px solid var(--navy,#3358e0);box-shadow:0 1px 3px rgba(20,33,61,.25)}
+#readingBar input[type=range]::-moz-range-track{height:3px;border-radius:3px;background:var(--line2,#d9e1f7)}
+#readingBar input[type=range]::-moz-range-progress{height:3px;border-radius:3px;background:var(--navy,#3358e0)}
+#readingBar input[type=range]::-moz-range-thumb{width:11px;height:11px;border-radius:50%;background:#fff;border:1.5px solid var(--navy,#3358e0)}
+body.readingBarPad main{padding-bottom:calc(104px + env(safe-area-inset-bottom,0px))!important}
+/* 좁은 화면: 버튼 줄을 두 줄로 (1줄: 재생·멈춤·처음부터·속도·닫기 / 2줄: 5초 뒤로·앞으로) */
+@media(max-width:800px){
+ #readingBar{padding-left:10px;padding-right:10px}
+ #readingBar .rbRow{flex-wrap:wrap;gap:5px 4px}
+ #readingBar .rbSkip svg{display:none}
+ #readingBar .rbSkip{height:28px;padding:0 9px;font-size:11.5px}
+ #readingBar .rbSkips{display:flex;order:10;flex:0 0 100%;gap:4px;justify-content:flex-start;padding-left:36px}
+ #readingBar .rbSpeed button{padding:0 7px;font-size:11px;height:26px}
+ #readingBar .rbClose{flex-basis:26px;width:26px}
+ body.readingBarPad main{padding-bottom:calc(136px + env(safe-area-inset-bottom,0px))!important}
+}
+@media(max-width:340px){
+ #readingBar{padding-left:6px;padding-right:6px}
+ #readingBar .rbRow{gap:4px 3px}
+ #readingBar .rbPlay{flex-basis:30px;width:30px;height:30px}
+ #readingBar .rbSkip{padding:0 7px;font-size:11px}
+ #readingBar .rbSpeed button{padding:0 5px;font-size:10.5px}
+ #readingBar .rbClose{flex-basis:22px;width:22px}
+}
+</style>
+<div id="readingBar" role="region" aria-label="낭독 재생바" aria-hidden="true">
+ <div class="rbIn">
+  <div class="rbRow">
+   <button type="button" class="rbPlay" id="rbPlay" aria-label="재생"><svg class="iPlay" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg><svg class="iPause" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.6v14H7zM13.4 5H17v14h-3.6z"/></svg></button>
+   <button type="button" class="rbSkip" id="rbStop" aria-label="멈춤"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="6.5" width="11" height="11" rx="1.5"/></svg>멈춤</button>
+   <button type="button" class="rbSkip" id="rbStart" aria-label="처음부터 듣기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5.5v13"/><path d="M18.5 5.5v13L8.5 12z"/></svg>처음부터</button>
+   <span class="rbSkips">
+   <button type="button" class="rbSkip" id="rbBack" aria-label="5초 뒤로"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3"/><path d="M4.2 4.5v4.2h4.2"/></svg>5초 뒤로</button>
+   <button type="button" class="rbSkip" id="rbBack3" aria-label="3초 뒤로"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3"/><path d="M4.2 4.5v4.2h4.2"/></svg>3초 뒤로</button>
+   <button type="button" class="rbSkip" id="rbFwd3" aria-label="3초 앞으로"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3"/><path d="M19.8 4.5v4.2h-4.2"/></svg>3초 앞으로</button>
+   <button type="button" class="rbSkip" id="rbFwd" aria-label="5초 앞으로"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3"/><path d="M19.8 4.5v4.2h-4.2"/></svg>5초 앞으로</button>
+   </span>
+   <span class="rbSpacer"></span>
+   <div class="rbSpeed" role="group" aria-label="재생 속도"><button type="button" data-spd="1" aria-pressed="true">1배</button><button type="button" data-spd="0.75" aria-pressed="false">0.75배</button><button type="button" data-spd="0.5" aria-pressed="false">0.5배</button></div>
+   <button type="button" class="rbClose" id="rbClose" aria-label="재생바 닫기">×</button>
+  </div>
+  <div class="rbProg">
+   <span class="rbTime" id="rbCur">0:00</span>
+   <input type="range" id="rbSeek" min="0" max="1000" step="1" value="0" aria-label="재생 위치">
+   <span class="rbTime" id="rbDur">0:00</span>
+  </div>
+ </div>
+</div>
+<script>
+/* 성경 낭독 화면 하단 고정 재생바: '▶ 낭독 듣기'(전체 낭독)를 누르면 나타남. 재생/잠시 멈춤, 멈춤, 처음부터, 5초 뒤로·앞으로, 진행바, 속도(1·0.75·0.5배), 닫기 */
+(function(){
+ var bar=document.getElementById('readingBar'); if(!bar)return;
+ var open=false, rate=1, seeking=false, raf=0;
+ var R=function(){return window.__readingAudio||{};};
+ function au(){var r=R();return r.audio?r.audio():null;}
+ function fmt(t){if(!isFinite(t)||t<0)t=0;t=Math.floor(t);var m=Math.floor(t/60),s=t%60;return m+':'+(s<10?'0':'')+s;}
+ function onReadingView(){var v=document.getElementById('view-eze9');return !!(v&&v.classList.contains('show'));}
+ function applyRate(a){if(!a)return;try{a.preservesPitch=true;a.webkitPreservesPitch=true;a.mozPreservesPitch=true;}catch(e){}
+  if(a.playbackRate!==rate){try{a.playbackRate=rate;}catch(e){}}}
+ function setVisible(v){
+  bar.classList.toggle('show',v);bar.setAttribute('aria-hidden',v?'false':'true');
+  document.body.classList.toggle('readingBarPad',v);
+ }
+ function paint(){
+  var a=au();
+  var playing=!!(a&&!a.paused&&!a.ended);
+  bar.classList.toggle('playing',playing);
+  var pb=document.getElementById('rbPlay');pb.setAttribute('aria-label',playing?'일시정지':'재생');
+  var cur=a?a.currentTime:0, dur=a&&isFinite(a.duration)?a.duration:0;
+  document.getElementById('rbCur').textContent=fmt(cur);
+  document.getElementById('rbDur').textContent=fmt(dur);
+  if(!seeking){var p=dur?Math.max(0,Math.min(100,cur/dur*100)):0;var sk=document.getElementById('rbSeek');sk.value=String(Math.round(p*10));sk.style.setProperty('--p',p+'%');}
+  bar.querySelectorAll('.rbSpeed button').forEach(function(b){b.setAttribute('aria-pressed',(+b.dataset.spd===rate)?'true':'false');});
+ }
+ function loop(){cancelAnimationFrame(raf);var tick=function(){if(!open)return;paint();var a=au();if(a&&!a.paused)raf=requestAnimationFrame(tick);};raf=requestAnimationFrame(tick);}
+ window.__readingPlayerBar={
+  sync:function(mode,a){
+   if(open&&!onReadingView()){open=false;}
+   setVisible(open&&onReadingView());
+   if(open){applyRate(a);paint();loop();}
+  },
+  opened:function(){open=true;},
+  apply:applyRate
+ };
+ document.getElementById('rbPlay').addEventListener('click',function(){var r=R();if(r.toggle)r.toggle();paint();loop();});
+ document.getElementById('rbStop').addEventListener('click',function(){var r=R();if(r.stop)r.stop();paint();});
+ document.getElementById('rbStart').addEventListener('click',function(){var r=R();if(r.restart)r.restart();paint();loop();});
+ document.getElementById('rbBack').addEventListener('click',function(){var r=R();if(r.seekBy)r.seekBy(-5);paint();});
+ document.getElementById('rbFwd').addEventListener('click',function(){var r=R();if(r.seekBy)r.seekBy(5);paint();});
+ document.getElementById('rbBack3').addEventListener('click',function(){var r=R();if(r.seekBy)r.seekBy(-3);paint();});
+ document.getElementById('rbFwd3').addEventListener('click',function(){var r=R();if(r.seekBy)r.seekBy(3);paint();});
+ var sk=document.getElementById('rbSeek');
+ function seekFromSlider(){var a=au();if(!a||!isFinite(a.duration))return;var t=(+sk.value)/1000*a.duration;sk.style.setProperty('--p',(+sk.value)/10+'%');var r=R();if(r.seekTo)r.seekTo(t);}
+ sk.addEventListener('input',function(){seeking=true;seekFromSlider();document.getElementById('rbCur').textContent=fmt(au()?au().currentTime:0);});
+ sk.addEventListener('change',function(){seeking=false;seekFromSlider();paint();});
+ bar.querySelectorAll('.rbSpeed button').forEach(function(b){b.addEventListener('click',function(){rate=+b.dataset.spd;applyRate(au());paint();});});
+ document.getElementById('rbClose').addEventListener('click',function(){open=false;var r=R();if(r.close)r.close();setVisible(false);paint();});
+ var oS=window.showView;
+ if(oS)window.showView=function(){var r=oS.apply(this,arguments);if(!onReadingView()&&open){open=false;setVisible(false);}return r;};
+ ['play','pause','ended','timeupdate','loadedmetadata','ratechange'].forEach(function(ev){document.addEventListener(ev,function(e){if(open&&e.target===au()){applyRate(e.target);paint();if(ev==='play')loop();}},true);});
 })();
 </script>
 </body></html>
