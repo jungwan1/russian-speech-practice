@@ -238,6 +238,22 @@ a.song:active{background:#e4eaf1}
 .ru-t{color:var(--s-acc)}
 .song .arr{color:#8fa1b5}
 .note{color:#8a95a1}
+/* ===== 지난 해설 듣기: 최신 녹음 아래, 연한 샴페인 골드 ===== */
+.hero{margin-bottom:24px}
+#viewMain .recEntry{margin:2px 0 26px}
+#viewMain .mainLatest .latest{margin:0 0 18px}
+#viewMain .pastBtn{min-height:62px;gap:14px;padding:10px 18px 10px 14px;border-radius:14px;border:1px solid #d6bf8e;background:linear-gradient(180deg,#fdf8ec 0%,#f6ecd6 100%);color:#5a4219;box-shadow:0 1px 2px #8a6a3210,0 8px 18px -14px #8a6a3240,inset 0 0 0 3px #fffdf7,inset 0 0 0 4px #ecdfc2;text-shadow:none;font-size:18px;font-weight:600;letter-spacing:.05em}
+#viewMain .pastBtn:hover{border-color:#c4a86c}
+#viewMain .pastBtn svg:not(.arr){flex:0 0 38px;width:38px;height:38px;padding:9px;border:1px solid #d2b980;background:#fbf4e3;color:#8a6a32}
+#viewMain .pastBtn .pbTx{gap:2px}
+#viewMain .pastBtn .pbSub{color:#8a7450;font-size:12px;opacity:1}
+#viewMain .pastBtn .arr{width:16px;height:16px;color:#9a7a40;opacity:.9}
+/* ===== 상대 날짜 표시(오늘·어제·그제·3일 전): 더 크고 진하게 + 녹음 글씨 또렷하게 ===== */
+.big .new,.row .new{flex:0 0 auto;order:3;align-self:center;font-family:"Noto Sans KR",sans-serif;font-size:12.5px;font-weight:800;letter-spacing:.02em;color:#5a3d12;background:#f6ebd2;border:1px solid #b8934f;border-radius:999px;padding:1px 8px;margin:0;line-height:1.45;white-space:nowrap}
+.big .tl{font-size:16.5px;font-weight:700;color:#241e13}
+.big .dt{font-size:13px;font-weight:500;color:#5f5543}
+.row .tl{font-size:15.5px;font-weight:600;color:#241e13}
+.row .dt{font-size:13px;font-weight:500;color:#5f5543}
 </style></head><body>
 <div class="page">
  <header class="hero">
@@ -247,17 +263,17 @@ a.song:active{background:#e4eaf1}
 
  <main>
   <div id="viewMain" class="view">
-  <div class="recEntry">
-   <button type="button" class="pastBtn" id="openRec" aria-controls="viewRec">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M4 10v4M8 6v12M12 3v18M16 8v8M20 11v2"/></svg>
-    <span class="pbTx"><span class="pbMain">에떠해설 녹음 보기</span><span class="pbSub" id="recSub"></span></span>
-    <svg class="arr" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4l6 6-6 6"/></svg>
-   </button>
-  </div>
   <section class="mainLatest" aria-labelledby="hMainLatest">
    <div class="secHead"><h2 id="hMainLatest">최신 녹음</h2><span>누르면 바로 재생돼요</span></div>
    <div class="latest" id="latestMain"></div>
   </section>
+  <div class="recEntry">
+   <button type="button" class="pastBtn" id="openRec" aria-controls="viewRec">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M4 10v4M8 6v12M12 3v18M16 8v8M20 11v2"/></svg>
+    <span class="pbTx"><span class="pbMain">지난 해설 듣기</span><span class="pbSub" id="recSub"></span></span>
+    <svg class="arr" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4l6 6-6 6"/></svg>
+   </button>
+  </div>
   <div class="orn mainOrn"></div>
   <section class="songs" id="songs">
     <h2>이번 주 집회 노래로 러시아어 공부</h2>
@@ -364,6 +380,18 @@ a.song:active{background:#e4eaf1}
     });
   });
   DATA.forEach(function(e){ if(!e.d){e.title=e.label;e.sub=e.dateText;} });
+  /* 오늘 기준(한국 시간) 상대 날짜 표시: 0일 오늘 · 1일 어제 · 2일 그제 · 3일 3일 전 · 4일 이상 표시 없음 */
+  function kstDayNum(dt){
+    var f=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit'}).format(dt);
+    var p=f.split('-').map(Number); return Math.round(Date.UTC(p[0],p[1]-1,p[2])/86400000);
+  }
+  function relDayFrom(d,todayNum){
+    if(!d) return '';
+    var p=d.split('-').map(Number); var n=todayNum-Math.round(Date.UTC(p[0],p[1]-1,p[2])/86400000);
+    return n===0?'오늘':n===1?'어제':n===2?'그제':n===3?'3일 전':'';
+  }
+  var TODAY_KST=kstDayNum(new Date());
+  function relDay(d){ return relDayFrom(d,TODAY_KST); }
   var dated=DATA.filter(function(e){return e.d;}).sort(function(a,b){return (b.d+' '+b.t).localeCompare(a.d+' '+a.t);});
   var undated=DATA.filter(function(e){return !e.d;});
   var LATEST=dated.slice(0,3), REST=dated.slice(3);
@@ -435,7 +463,7 @@ a.song:active{background:#e4eaf1}
     var item=document.createElement('div'); item.className='latestItem';
     var b=document.createElement('button'); b.type='button'; b.className='big'; b.setAttribute('aria-pressed','false');
     b.setAttribute('aria-label',e.title+' '+e.sub+' 재생·일시정지');
-    b.innerHTML='<span class="ico"></span><span class="tx">'+(i===0?'<span class="new">최신</span>':'')+'<span class="tl"></span><span class="dt"></span></span><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span><span class="fill"></span>';
+    b.innerHTML='<span class="ico"></span><span class="tx">'+(relDay(e.d)?'<span class="new">'+relDay(e.d)+'</span>':'')+'<span class="tl"></span><span class="dt"></span></span><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span><span class="fill"></span>';
     b.querySelector('.tl').textContent=e.title; b.querySelector('.dt').textContent=e.sub;
     var sk=makeSeek(e.f);
     item.appendChild(b); item.appendChild(sk.wrap);
@@ -465,7 +493,7 @@ a.song:active{background:#e4eaf1}
       var wrap=document.createElement('div'); wrap.className='rowWrap';
       var b=document.createElement('button'); b.type='button'; b.className='row'; b.setAttribute('aria-pressed','false');
       b.setAttribute('aria-label',e.title+' '+e.sub+' 재생·일시정지');
-      b.innerHTML='<span class="ico"></span><span class="tx"><span class="tl"></span><span class="dt"></span></span>';
+      b.innerHTML='<span class="ico"></span><span class="tx"><span class="tl"></span><span class="dt"></span>'+(relDay(e.d)?'<span class="new">'+relDay(e.d)+'</span>':'')+'</span>';
       b.querySelector('.tl').textContent=e.title; b.querySelector('.dt').textContent=e.sub;
       wrap.appendChild(b);
       var sk=makeSeek(e.f); sk.wrap.className='seekWrap'; wrap.appendChild(sk.wrap);
@@ -488,7 +516,7 @@ a.song:active{background:#e4eaf1}
     var item=document.createElement('div'); item.className='latestItem';
     var b=document.createElement('button'); b.type='button'; b.className='big'; b.setAttribute('aria-pressed','false');
     b.setAttribute('aria-label',e.title+' '+e.sub+' 재생·일시정지');
-    b.innerHTML='<span class="ico"></span><span class="tx">'+(i===0?'<span class="new">최신</span>':'')+'<span class="tl"></span><span class="dt"></span></span><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span><span class="fill"></span>';
+    b.innerHTML='<span class="ico"></span><span class="tx">'+(relDay(e.d)?'<span class="new">'+relDay(e.d)+'</span>':'')+'<span class="tl"></span><span class="dt"></span></span><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span><span class="fill"></span>';
     b.querySelector('.tl').textContent=e.title; b.querySelector('.dt').textContent=e.sub;
     var sk=makeSeek(e.f);
     item.appendChild(b); item.appendChild(sk.wrap);
@@ -496,10 +524,10 @@ a.song:active{background:#e4eaf1}
     addEl(e.f,{btn:b,ico:b.querySelector('.ico'),fill:b.querySelector('.fill'),seek:sk.seek,seekWrap:sk.wrap});
     b.addEventListener('click',function(){toggle(e.f);});
   });
-  if(LATEST[0]){ var rs=document.getElementById('recSub'); if(rs) rs.textContent='최신 · '+LATEST[0].sub; }
+  { var rs=document.getElementById('recSub'); if(rs) rs.textContent='전체 녹음 모아보기 · 총 '+DATA.length+'개'; }
   Object.keys(els).forEach(function(f){ els[f].forEach(function(x){ setIcon(x,false); }); });
   updateUI();
-  window.__etto={audio:audio,els:els,latest:LATEST.map(function(e){return e.f;}),groups:groups.map(function(g){return g.name+':'+g.items.length;})};
+  window.__etto={relDayFrom:relDayFrom,kstDayNum:kstDayNum,audio:audio,els:els,latest:LATEST.map(function(e){return e.f;}),groups:groups.map(function(g){return g.name+':'+g.items.length;})};
 
   /* 녹음 화면 전환 */
   (function(){
