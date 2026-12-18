@@ -254,8 +254,15 @@ a.song:active{background:#e4eaf1}
 .big .dt{font-size:13px;font-weight:500;color:#5f5543}
 .row .tl{font-size:15.5px;font-weight:600;color:#241e13}
 .row .dt{font-size:13px;font-weight:500;color:#5f5543}
+
+/* ===== 맨 오른쪽 위 작은 '번역' 버튼 ===== */
+.page{position:relative}
+.trBtn{position:absolute;top:calc(12px + env(safe-area-inset-top));right:14px;z-index:5;display:inline-flex;align-items:center;justify-content:center;padding:8px 16px;min-height:40px;border-radius:999px;border:1.5px solid #d6bf8e;background:linear-gradient(180deg,#fffdf8,#f8f0de);color:var(--gold2);font-family:"Noto Sans KR",sans-serif;font-size:15px;font-weight:600;letter-spacing:.03em;line-height:1.2;text-decoration:none;box-shadow:0 2px 5px #8a6a321a;-webkit-tap-highlight-color:transparent}
+.trBtn:hover{border-color:#b0925a}
+.trBtn:focus-visible{outline:2px solid #b0925a99;outline-offset:2px}
 </style></head><body>
 <div class="page">
+ <a class="trBtn" href="https://ru-ko-live-captions.eibmds.workers.dev" target="_blank" rel="noopener noreferrer" aria-label="번역">번역</a>
  <header class="hero">
   <div class="mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 10v4M8 6v12M12 3v18M16 8v8M20 11v2"/></svg></div>
   <h1>금보해설</h1>
