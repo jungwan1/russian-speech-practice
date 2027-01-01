@@ -307,16 +307,6 @@ button.readAudioBtn{min-height:42px;padding:8px 20px;font-size:15.5px;box-shadow
   </div>
   <section class="homeSec">
    <h2 class="homeLabel">이번 과제</h2>
-   <button type="button" class="asgCard" onclick="showView('d1227w')">
-    <span class="asgDate"><b>12/27</b><i>일요일</i></span>
-    <span class="asgBody"><span class="asgKind">파수대 해설 · 16:00</span><span class="asgTitle">진정한 친구들과 함께 여호와를 계속 충성스럽게 섬기십시오</span></span>
-    <span class="asgGo" aria-hidden="true">›</span>
-   </button>
-   <button type="button" class="asgCard" onclick="showView('d1219s')">
-    <span class="asgDate"><b>12/19</b><i>토요일</i></span>
-    <span class="asgBody"><span class="asgKind">봉사 모임 인도 · 14:00</span><span class="asgTitle">12월 3째주 봉사인도</span></span>
-    <span class="asgGo" aria-hidden="true">›</span>
-   </button>
    <button type="button" class="asgCard" onclick="showView('eze9')">
     <span class="asgDate"><b>1/1</b><i>금요일</i></span>
     <span class="asgBody"><span class="asgKind">성경 낭독</span><span class="asgTitle">에스겔 9:1–11</span></span>
@@ -420,6 +410,8 @@ function goPersonFromRefRemoved(){}function renderReference(){
  el.innerHTML=`<header><div class="headRow"><button class="homeBtn" onclick="showView('home')">홈으로</button><div><div class="headLabel">이번주 파수대</div><div style="font-size:11px;color:#7a8699">(강세는 러시안그램을 통해서 확인했습니다)</div></div></div></header><main><div class="controls" style="margin:10px 0"><button onclick="wtTab(0)">📖 러·한 대역 보기</button><button onclick="wtTab(1)">💬 해설 보기</button></div><div id="wtPane" class="wt"><div class="wtHero"><div class="k">ИЗУЧЕНИЕ «СТОРОЖЕВОЙ БАШНИ» · 파수대 연구</div><div class="d">2026년 11월 2–8일</div><div class="hint">왼쪽 러시아어 카드를 누르면 여자 목소리로 읽어 줘요 · 강세: russiangram.com</div></div>${WT_HTML}</div><div id="refPane" style="display:none"><div class="note">「여호와께서는 틀림없이 우리를 보호해 주실 것입니다」(2026년 11월 2–8일, 11월 8일 일요일 연구) 기사 전체 해설입니다. <b>1항부터 20항(1-2·5-6·8-9·12-13·19-20항 묶음), 복습 질문 3개까지 총 18개</b>가 이어져 있고, 각 항마다 직접해설·부가해설·성구해설이 있어요.</div><div class="controls" style="margin:10px 0"><button onclick="window.open('https://wol.jw.org/ko/wol/d/r8/lp-ko/2026560','_blank')">📖 파수대 원문 보기 (한국어)</button><button onclick="window.open('https://wol.jw.org/ru/wol/d/r2/lp-u/2026560','_blank')">📖 파수대 원문 보기 (러시아어)</button></div><div class="controls" style="margin:10px 0">${REF_DATA.map((c,j)=>`<button onclick="document.getElementById('ref-${j}').scrollIntoView({behavior:'smooth',block:'start'})">${c.tag}</button>`).join('')}</div>${REF_DATA.map((c,j)=>`<section class="card refCard" id="ref-${j}"><div class="meta"><span class="tag">${c.tag}</span></div><div style="font-size:15px;color:#2456a6;font-weight:700;margin-top:10px"><span class="qLabel">질문</span>${c.q}</div>${REF_KINDS.map(([k,l])=>refSubHtml(j,k,l)).join('')}</section>`).join('')}</div></main>`;
 }// 지난 연설 목록: 새 항목은 여기에 한 줄만 추가 (view = 이미 있는 화면 이름)
 const ARCHIVE=[
+ {label:'12/27(일) 16:00 파수대 해설 (14항, 18항)', view:'d1227w'},
+ {label:'12/19(토) 14:00 12월 3째주 봉사인도', view:'d1219s'},
  {label:'12/13(일) 16:00 주말 집회 마치는 기도', view:'d1213p'},
  {label:'12/13(일) 봉사 모임 인도', view:'d1213s'},
  {label:'12/11(금) 19:30 «Духо́вные жемчу́жины» 사회 (에스겔 3, 4장)', view:'d1211'},
