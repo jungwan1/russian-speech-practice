@@ -384,13 +384,29 @@ a.song:active{background:#e4eaf1}
   function parts(d){var p=d.split('-');return {y:+p[0],m:+p[1],d:+p[2]};}
   function weekLabel(d){var p=parts(d);var u=new Date(Date.UTC(p.y,p.m-1,p.d));return ORDS[Math.floor((p.d-1)/7)]+' 주 '+WDS[u.getUTCDay()];}
   function dateText(d){var p=parts(d);var u=new Date(Date.UTC(p.y,p.m-1,p.d));return p.m+'월 '+p.d+'일 ('+WDS[u.getUTCDay()].charAt(0)+')';}
+  /* 이름 규칙(2026-12-01 이후): 대화식(k:'실연')=실연 · 일요일=파수대 해설 · 금요일 19:30~20:00=영적보물찾기 · 금요일 20:30 이후=서적연구해설 · 같은 이름이 2개 이상이면 뒤에 번호 */
+  function kindName(e){
+    if(e.k) return e.k;
+    if(!e.d || e.d<'2026-12-01') return '';
+    var p=parts(e.d), wd=new Date(Date.UTC(p.y,p.m-1,p.d)).getUTCDay(), t=e.t||'';
+    if(wd===0) return '파수대 해설';
+    if(wd===5){ if(t>='19:30' && t<'20:00') return '영적보물찾기'; if(t>='20:30') return '서적연구해설'; }
+    return '';
+  }
   var byDate={};
   DATA.forEach(function(e){ if(e.d){(byDate[e.d]=byDate[e.d]||[]).push(e);} });
   Object.keys(byDate).forEach(function(d){
     var g=byDate[d].slice().sort(function(a,b){return a.t.localeCompare(b.t);});
+    var nm={},cnt={};
+    g.forEach(function(e){ nm[e.f]=kindName(e); if(nm[e.f]) cnt[nm[e.f]]=(cnt[nm[e.f]]||0)+1; });
+    var seen={};
     g.forEach(function(e,i){
-      e.title=weekLabel(d);
-      if(g.length>1 && d!=='2026-11-20') e.title+=' '+MARKS.charAt(i);
+      var k=nm[e.f];
+      if(k){ seen[k]=(seen[k]||0)+1; e.title=k+(cnt[k]>1?' '+seen[k]:''); }
+      else {
+        e.title=weekLabel(d);
+        if(g.length>1 && d!=='2026-11-20') e.title+=' '+MARKS.charAt(i);
+      }
       e.sub=dateText(d);
     });
   });
